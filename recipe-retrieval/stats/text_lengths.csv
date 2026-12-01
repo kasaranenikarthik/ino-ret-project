@@ -1,0 +1,5 @@
+Measure,Mean,Median,90th pct,99th pct,Max
+Direction steps per recipe,6.6,5,13,27,164
+Words in directions per recipe,85.9,61,179,386,2649
+Ingredient lines per recipe,8.7,8,14,22,407
+Ingredient names per recipe (raw),8.5,8,13,21,402

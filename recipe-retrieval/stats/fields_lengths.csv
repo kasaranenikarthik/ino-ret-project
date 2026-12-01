@@ -1,0 +1,4 @@
+Measure,Mean,Median,90th pct,99th pct,Max
+Canonical ingredients per recipe,8.2,8,13,19,159
+Non-staple ingredients per recipe,4.2,4,7,12,126
+Estimated total minutes (full estimate),183.9,59,303,1870,528517

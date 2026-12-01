@@ -1,0 +1,464 @@
+[
+  {
+    "qid": "101",
+    "type": "Ingredients only",
+    "text": "mushrooms, spinach, eggs",
+    "ingredients": [
+      "mushrooms",
+      "spinach",
+      "eggs"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has fresh mushrooms, a bag of spinach and eggs and wants a meal that needs no other shopping. Fresh or canned mushrooms both count. Any dish type is fine."
+  },
+  {
+    "qid": "103",
+    "type": "Ingredients only",
+    "text": "chicken thighs, potatoes, carrots",
+    "ingredients": [
+      "chicken thighs",
+      "potatoes",
+      "carrots"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has chicken thighs, potatoes and carrots and wants a hearty dinner that uses all three. Canned soups count as extras."
+  },
+  {
+    "qid": "104",
+    "type": "Ingredients only",
+    "text": "sausage, potatoes, green beans",
+    "ingredients": [
+      "sausage",
+      "potatoes",
+      "green beans"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has sausage, potatoes and green beans and wants a one-dish dinner that uses all three. Any kind of sausage counts."
+  },
+  {
+    "qid": "106",
+    "type": "Ingredients only",
+    "text": "bacon, potatoes, eggs, cheddar cheese",
+    "ingredients": [
+      "bacon",
+      "potatoes",
+      "eggs",
+      "cheddar cheese"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has bacon, potatoes, eggs and a block of cheddar and wants a breakfast or brunch dish that uses all four."
+  },
+  {
+    "qid": "107",
+    "type": "Ingredients only",
+    "text": "sweet potato, black beans",
+    "ingredients": [
+      "sweet potato",
+      "black beans"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has a sweet potato and a can of black beans and wants a vegetarian meal that uses both. Tortillas, avocado and fresh herbs count as extras."
+  },
+  {
+    "qid": "108",
+    "type": "Ingredients only",
+    "text": "pork chops, apples",
+    "ingredients": [
+      "pork chops",
+      "apples"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has pork chops and a few apples and wants a dinner that pairs them. Applesauce and apple juice are not apples and count as extras."
+  },
+  {
+    "qid": "110",
+    "type": "Ingredients only",
+    "text": "zucchini, carrots, eggs",
+    "ingredients": [
+      "zucchini",
+      "carrots",
+      "eggs"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has zucchini, carrots and eggs and wants a dish that uses all three, savoury or baked. Flour, sugar and other pantry staples are assumed to be on hand."
+  },
+  {
+    "qid": "111",
+    "type": "Ingredients and time",
+    "text": "eggs, bacon, cheddar cheese, 15 minutes",
+    "ingredients": [
+      "eggs",
+      "bacon",
+      "cheddar cheese"
+    ],
+    "time_limit": 15,
+    "time_hard_max": 18.75,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a quick breakfast from eggs, bacon and cheddar, ready within 15 minutes including cooking the bacon."
+  },
+  {
+    "qid": "112",
+    "type": "Ingredients and time",
+    "text": "shrimp, garlic, 15 minutes",
+    "ingredients": [
+      "shrimp",
+      "garlic"
+    ],
+    "time_limit": 15,
+    "time_hard_max": 18.75,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a fast dinner from shrimp and garlic, ready within 15 minutes. Pasta or rice served alongside counts as an extra."
+  },
+  {
+    "qid": "114",
+    "type": "Ingredients and time",
+    "text": "chicken breast, rice, 30 minutes",
+    "ingredients": [
+      "chicken breast",
+      "rice"
+    ],
+    "time_limit": 30,
+    "time_hard_max": 37.5,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a dinner from chicken breast and uncooked rice, ready within 30 minutes including cooking the rice."
+  },
+  {
+    "qid": "115",
+    "type": "Ingredients and time",
+    "text": "mushrooms, green onions, eggs, 10 minutes",
+    "ingredients": [
+      "mushrooms",
+      "green onions",
+      "eggs"
+    ],
+    "time_limit": 10,
+    "time_hard_max": 12.5,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a very quick meal from mushrooms, green onions and eggs, such as an omelet or scramble, ready within 10 minutes."
+  },
+  {
+    "qid": "116",
+    "type": "Ingredients and time",
+    "text": "sausage, potatoes, 30 minutes",
+    "ingredients": [
+      "sausage",
+      "potatoes"
+    ],
+    "time_limit": 30,
+    "time_hard_max": 37.5,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants dinner from sausage and potatoes, ready within 30 minutes. Any kind of sausage counts; cooking the potatoes counts toward the limit."
+  },
+  {
+    "qid": "117",
+    "type": "Ingredients and time",
+    "text": "yogurt, bananas, 10 minutes",
+    "ingredients": [
+      "yogurt",
+      "bananas"
+    ],
+    "time_limit": 10,
+    "time_hard_max": 12.5,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a snack or breakfast from yogurt and bananas, ready within 10 minutes. Smoothies and parfaits are fine; granola and other fruit count as extras."
+  },
+  {
+    "qid": "120",
+    "type": "Ingredients and time",
+    "text": "chicken thighs, potatoes, carrots, 60 minutes",
+    "ingredients": [
+      "chicken thighs",
+      "potatoes",
+      "carrots"
+    ],
+    "time_limit": 60,
+    "time_hard_max": 75.0,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a dinner from chicken thighs, potatoes and carrots, ready within 60 minutes. Any appliance is fine; canned soups count as extras."
+  },
+  {
+    "qid": "121",
+    "type": "Ingredients and equipment (required)",
+    "text": "chicken thighs, potatoes, carrots, slow cooker",
+    "ingredients": [
+      "chicken thighs",
+      "potatoes",
+      "carrots"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "slow cooker"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants to start dinner in the slow cooker before work. The recipe must use the slow cooker and all three ingredients; there is no time limit. Canned soups count as extras."
+  },
+  {
+    "qid": "123",
+    "type": "Ingredients and equipment (required)",
+    "text": "pork chops, apples, slow cooker",
+    "ingredients": [
+      "pork chops",
+      "apples"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "slow cooker"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants pork chops cooked with apples in the slow cooker. The recipe must use the slow cooker; there is no time limit."
+  },
+  {
+    "qid": "124",
+    "type": "Ingredients and equipment (required)",
+    "text": "salmon, lemon, grill",
+    "ingredients": [
+      "salmon",
+      "lemon"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "grill"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants grilled salmon with lemon; an outdoor grill or a grill pan both count. Recipes written for the oven do not count."
+  },
+  {
+    "qid": "126",
+    "type": "Ingredients and equipment (required)",
+    "text": "eggs, cheddar cheese, microwave",
+    "ingredients": [
+      "eggs",
+      "cheddar cheese"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "microwave"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user only has a microwave at work and wants an egg dish with cheddar. The recipe must use the microwave."
+  },
+  {
+    "qid": "128",
+    "type": "Ingredients and equipment (required)",
+    "text": "chickpeas, garlic, lemon, food processor",
+    "ingredients": [
+      "chickpeas",
+      "garlic",
+      "lemon"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "food processor"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a dip or spread such as hummus from chickpeas, garlic and lemon. The recipe must use a food processor; recipes that offer a blender as an alternative count. Tahini counts as an extra."
+  },
+  {
+    "qid": "129",
+    "type": "Ingredients and equipment (excluded)",
+    "text": "chicken breast, broccoli, no oven",
+    "ingredients": [
+      "chicken breast",
+      "broccoli"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [
+      "oven"
+    ],
+    "min_used": null,
+    "narrative": "The user has no working oven and wants a dinner from chicken breast and broccoli. Stovetop, microwave and slow cooker are fine."
+  },
+  {
+    "qid": "130",
+    "type": "Ingredients and equipment (excluded)",
+    "text": "potatoes, bacon, cheddar cheese, no stovetop",
+    "ingredients": [
+      "potatoes",
+      "bacon",
+      "cheddar cheese"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [
+      "stovetop"
+    ],
+    "min_used": null,
+    "narrative": "The user's stovetop is broken and they want a dish from potatoes, bacon and cheddar. The oven, microwave and slow cooker are fine; cooking the bacon in a skillet does not count."
+  },
+  {
+    "qid": "131",
+    "type": "Ingredients, time and equipment",
+    "text": "eggs, cheddar cheese, 5 minutes, microwave",
+    "ingredients": [
+      "eggs",
+      "cheddar cheese"
+    ],
+    "time_limit": 5,
+    "time_hard_max": 6.25,
+    "require": [
+      "microwave"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a microwave egg dish with cheddar, ready within 5 minutes. The recipe must use the microwave."
+  },
+  {
+    "qid": "132",
+    "type": "Ingredients, time and equipment",
+    "text": "salmon, lemon, 30 minutes, grill",
+    "ingredients": [
+      "salmon",
+      "lemon"
+    ],
+    "time_limit": 30,
+    "time_hard_max": 37.5,
+    "require": [
+      "grill"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants grilled salmon with lemon, ready within 30 minutes including any marinating. An outdoor grill or a grill pan both count."
+  },
+  {
+    "qid": "133",
+    "type": "Ingredients, time and equipment",
+    "text": "potatoes, bacon, cheddar cheese, 60 minutes, no stovetop",
+    "ingredients": [
+      "potatoes",
+      "bacon",
+      "cheddar cheese"
+    ],
+    "time_limit": 60,
+    "time_hard_max": 75.0,
+    "require": [],
+    "exclude": [
+      "stovetop"
+    ],
+    "min_used": null,
+    "narrative": "The user's stovetop is broken and they want a dish from potatoes, bacon and cheddar, ready within 60 minutes. The oven and microwave are fine; cooking the bacon in a skillet does not count."
+  },
+  {
+    "qid": "134",
+    "type": "Ingredients, time and equipment",
+    "text": "chicken breast, broccoli, rice, 30 minutes, no oven",
+    "ingredients": [
+      "chicken breast",
+      "broccoli",
+      "rice"
+    ],
+    "time_limit": 30,
+    "time_hard_max": 37.5,
+    "require": [],
+    "exclude": [
+      "oven"
+    ],
+    "min_used": null,
+    "narrative": "The user wants a stir-fry or skillet dinner from chicken breast, broccoli and uncooked rice, ready within 30 minutes including cooking the rice, without the oven."
+  },
+  {
+    "qid": "135",
+    "type": "Ingredients, time and equipment",
+    "text": "apples, oats, 10 minutes, microwave",
+    "ingredients": [
+      "apples",
+      "oats"
+    ],
+    "time_limit": 10,
+    "time_hard_max": 12.5,
+    "require": [
+      "microwave"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a quick breakfast from apples and oats made in the microwave, ready within 10 minutes."
+  },
+  {
+    "qid": "139",
+    "type": "Ingredients, time and equipment",
+    "text": "sausage, potatoes, 45 minutes, oven",
+    "ingredients": [
+      "sausage",
+      "potatoes"
+    ],
+    "time_limit": 45,
+    "time_hard_max": 56.25,
+    "require": [
+      "oven"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a sheet-pan or baked dinner from sausage and potatoes, ready within 45 minutes. The recipe must use the oven."
+  },
+  {
+    "qid": "140",
+    "type": "Ingredients, time and equipment",
+    "text": "bananas, yogurt, 5 minutes, blender",
+    "ingredients": [
+      "bananas",
+      "yogurt"
+    ],
+    "time_limit": 5,
+    "time_hard_max": 6.25,
+    "require": [
+      "blender"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a smoothie from bananas and yogurt, ready within 5 minutes. The recipe must use a blender; milk and ice are pantry staples."
+  }
+]

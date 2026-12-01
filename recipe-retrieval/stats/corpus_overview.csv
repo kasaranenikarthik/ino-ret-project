@@ -1,0 +1,8 @@
+Measure,Value
+Recipes,2231142
+Parquet chunks,23
+Distinct titles (case-insensitive),1273459
+Recipes whose title is shared with another recipe,"1,123,497 (50.4%)"
+Recipes with empty directions,0 (0.0%)
+Recipes with no ingredient lines,0 (0.0%)
+Recipes with an empty ingredient-name list (raw),573 (0.0%)

@@ -1,0 +1,11 @@
+qid,type,query,nDCG@10,P@10 (grade 1+),P@10 (grade 2),judged@10,retrieved
+1,Ingredients only,"chickpeas, canned tomatoes, spinach",0.0000,0.0000,0.0000,1.0000,100
+2,Ingredients only,"ground beef, potatoes, cheddar cheese, green beans",0.4557,0.6000,0.1000,1.0000,100
+3,Ingredients and time,"eggs, spinach, feta, 20 minutes",0.1212,0.1000,0.1000,1.0000,100
+4,Ingredients and time,"chicken thighs, rice, broccoli, 40 minutes",0.0000,0.0000,0.0000,1.0000,100
+5,Ingredients and time,"salmon, lemon, 20 minutes",0.0000,0.0000,0.0000,1.0000,100
+6,Ingredients and equipment (required),"chicken breast, salsa, black beans, corn, slow cooker",0.2790,0.4000,0.1000,1.0000,100
+7,Ingredients and equipment (excluded),"oats, bananas, peanut butter, no oven",0.0000,0.0000,0.0000,1.0000,100
+8,Ingredients and equipment (required),"zucchini, parmesan, grill",0.5265,0.5000,0.3000,1.0000,100
+9,"Ingredients, time and equipment","leftover rice, eggs, green onions, 20 minutes, no oven",0.0000,0.0000,0.0000,1.0000,100
+10,"Ingredients, time and equipment","shrimp, garlic, lemon, 30 minutes, grill",0.0000,0.0000,0.0000,1.0000,100

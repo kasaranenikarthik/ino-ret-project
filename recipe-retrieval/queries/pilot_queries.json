@@ -1,0 +1,172 @@
+[
+  {
+    "qid": "1",
+    "type": "Ingredients only",
+    "text": "chickpeas, canned tomatoes, spinach",
+    "ingredients": [
+      "chickpeas",
+      "canned tomatoes",
+      "spinach"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has a can of chickpeas, a can of diced tomatoes and a bag of spinach and wants a meal that needs as little shopping as possible. Any cuisine or dish type is fine. Pantry staples are assumed to be on hand; any other ingredient counts as an extra."
+  },
+  {
+    "qid": "2",
+    "type": "Ingredients only",
+    "text": "ground beef, potatoes, cheddar cheese, green beans",
+    "ingredients": [
+      "ground beef",
+      "potatoes",
+      "cheddar cheese",
+      "green beans"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a filling dish that uses ground beef, potatoes, a block of cheddar and green beans. Canned soups and seasoning packets count as extras."
+  },
+  {
+    "qid": "3",
+    "type": "Ingredients and time",
+    "text": "eggs, spinach, feta, 20 minutes",
+    "ingredients": [
+      "eggs",
+      "spinach",
+      "feta"
+    ],
+    "time_limit": 20,
+    "time_hard_max": 25.0,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a quick breakfast from eggs, spinach and feta, ready within 20 minutes. Any appliance is fine."
+  },
+  {
+    "qid": "4",
+    "type": "Ingredients and time",
+    "text": "chicken thighs, rice, broccoli, 40 minutes",
+    "ingredients": [
+      "chicken thighs",
+      "rice",
+      "broccoli"
+    ],
+    "time_limit": 40,
+    "time_hard_max": 50.0,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a weeknight dinner from chicken thighs, uncooked rice and broccoli, on the table within 40 minutes including cooking the rice. Marinating time counts toward the limit."
+  },
+  {
+    "qid": "5",
+    "type": "Ingredients and time",
+    "text": "salmon, lemon, 20 minutes",
+    "ingredients": [
+      "salmon",
+      "lemon"
+    ],
+    "time_limit": 20,
+    "time_hard_max": 25.0,
+    "require": [],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user has salmon fillets and a lemon and wants dinner within 20 minutes. Any appliance is fine. Fresh herbs count as extras."
+  },
+  {
+    "qid": "6",
+    "type": "Ingredients and equipment (required)",
+    "text": "chicken breast, salsa, black beans, corn, slow cooker",
+    "ingredients": [
+      "chicken breast",
+      "salsa",
+      "black beans",
+      "corn"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "slow cooker"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants to start dinner in the slow cooker before leaving for the day. The recipe must use the slow cooker; also using another appliance is acceptable. There is no time limit. Seasoning packets count as extras."
+  },
+  {
+    "qid": "7",
+    "type": "Ingredients and equipment (excluded)",
+    "text": "oats, bananas, peanut butter, no oven",
+    "ingredients": [
+      "oats",
+      "bananas",
+      "peanut butter"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [],
+    "exclude": [
+      "oven"
+    ],
+    "min_used": null,
+    "narrative": "The user has no working oven and wants a snack from oats, ripe bananas and peanut butter. Stovetop, microwave, blender and refrigerator steps are fine."
+  },
+  {
+    "qid": "8",
+    "type": "Ingredients and equipment (required)",
+    "text": "zucchini, parmesan, grill",
+    "ingredients": [
+      "zucchini",
+      "parmesan"
+    ],
+    "time_limit": null,
+    "time_hard_max": null,
+    "require": [
+      "grill"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants a zucchini side dish with parmesan cooked on the grill; an outdoor grill or a grill pan both count. Recipes written for the oven do not count, even if they could be adapted."
+  },
+  {
+    "qid": "9",
+    "type": "Ingredients, time and equipment",
+    "text": "leftover rice, eggs, green onions, 20 minutes, no oven",
+    "ingredients": [
+      "leftover rice",
+      "eggs",
+      "green onions"
+    ],
+    "time_limit": 20,
+    "time_hard_max": 25.0,
+    "require": [],
+    "exclude": [
+      "oven"
+    ],
+    "min_used": null,
+    "narrative": "The user has leftover cooked rice, eggs and green onions and wants dinner within 20 minutes without the oven. Recipes that start from uncooked rice count that cooking time."
+  },
+  {
+    "qid": "10",
+    "type": "Ingredients, time and equipment",
+    "text": "shrimp, garlic, lemon, 30 minutes, grill",
+    "ingredients": [
+      "shrimp",
+      "garlic",
+      "lemon"
+    ],
+    "time_limit": 30,
+    "time_hard_max": 37.5,
+    "require": [
+      "grill"
+    ],
+    "exclude": [],
+    "min_used": null,
+    "narrative": "The user wants grilled shrimp with garlic and lemon for dinner, ready within 30 minutes including any marinating. The recipe must cook on a grill; an outdoor grill or a grill pan both count."
+  }
+]

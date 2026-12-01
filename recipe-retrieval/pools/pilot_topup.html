@@ -1,0 +1,723 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Relevance judgments</title><style>
+:root{--bg:#fafaf8;--card:#fff;--fg:#1d1d1b;--mute:#6b6b66;--line:#e4e2dc;--q:#d8f0dc;--st:#ecebe7;--ex:#fadcd9;
+--opt:#fbf0c9;--var:#fde2c4;--g2:#2e7d32;--g1:#b26a00;--g0:#c62828;--hl:#fff3b0}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#20201e;--fg:#ecebe6;--mute:#a09f98;--line:#34332f;
+--q:#1f3d25;--st:#2c2c29;--ex:#4a2523;--opt:#4a4020;--var:#4d3418;--hl:#4d4520}}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:24px}
+main{max-width:980px;margin:auto}h2{margin:40px 0 4px}.narr{color:var(--mute);margin:0 0 6px}
+.cons{font-size:13px;color:var(--mute);margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.title{font-weight:600;font-size:16px}
+.meta{font-size:12px;color:var(--mute)}.badge{font-weight:700;border-radius:6px;padding:1px 8px;color:#fff}
+.g2{background:var(--g2)}.g1{background:var(--g1)}.g0{background:var(--g0)}
+.judg{margin:6px 0}.notes{font-size:13px;color:var(--mute)}
+.ings{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none}
+.ings li{border-radius:6px;padding:2px 8px;font-size:13px}.query{background:var(--q)}.staple{background:var(--st)}
+.extra{background:var(--ex)}.optional{background:var(--opt)}.variant{background:var(--var)}
+.tag{font-size:11px;color:var(--mute);margin-left:4px}ol{margin:6px 0 6px 20px;padding:0}ol li{margin:2px 0}
+.time,.eq{font-size:13px;margin-top:6px}mark{background:var(--hl);color:inherit}
+.legend span{display:inline-block;border-radius:6px;padding:1px 8px;margin-right:6px;font-size:12px}
+.qhead{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:6px 0 4px}
+.qhead div{margin:3px 0}
+.scroll{overflow-x:auto}.toc{border-collapse:collapse;width:100%;font-size:14px}
+.toc th,.toc td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.toc th{color:var(--mute);font-weight:600}a{color:inherit}
+.rules{margin:4px 0 10px 20px;padding:0}.rules li{margin:2px 0}
+.cardmeta{margin:6px 0 2px}.cardmeta div{margin:1px 0}.cardmeta a{word-break:break-all}
+.viol{margin:4px 0 6px 20px;padding:0}.viol li{margin:3px 0}.viol li.hard b{color:var(--g0)}
+.sev{color:var(--mute);font-size:12px}.ok{color:var(--g2);margin:4px 0}
+.note{border-left:4px solid var(--g1);background:var(--card);padding:8px 14px;margin:12px 0;border-radius:6px}
+code{font-size:12px;word-break:break-all}
+</style></head><body><main>
+<h1>Relevance judgments</h1>
+<p class='narr'>Recipes in the top 10 of bm25_pilot that had no judgment yet, with near-duplicate recipes merged. Rows marked as near-duplicates of a judged recipe come with that grade filled in.</p>
+<h2>Grading rubric</h2><div class='qhead'><div><b>Grades</b></div><ul class='rules'>
+<li><b>2</b>: uses every query ingredient, nothing beyond pantry staples, and meets every time and equipment constraint</li>
+<li><b>1</b>: exactly one soft violation</li>
+<li><b>0</b>: two or more soft violations, or any hard violation</li>
+</ul><div><b>Soft violations</b> (each counts once)</div><ul class='rules'>
+<li>Each extra ingredient beyond the pantry staples</li>
+<li>Each query ingredient that is missing</li>
+<li>Each query ingredient used in a different form (fresh tomatoes for canned, linguine for spaghetti); a pantry staple standing in, such as garlic powder for garlic, is not a violation</li>
+<li>Stated time over the limit by up to 25%</li>
+<li>Total time can&#x27;t be verified because a substantial step gives no duration, such as “cook rice per package directions” (counts once)</li>
+</ul><div><b>Hard violations</b> (any one gives grade 0)</div><ul class='rules'>
+<li>Stated time more than 25% over the limit</li>
+<li>A required appliance is not used</li>
+<li>An excluded appliance is used</li>
+<li>None of the query ingredients are used</li>
+</ul><div><b>Sources</b></div><ul class='rules'>
+<li>Ingredients are judged from the recipe&#x27;s ingredient-name list only.</li>
+<li>Time and equipment are judged from the directions only.</li>
+<li>Time is the sum of the durations the directions state, including marinating and resting; for a range such as 35–40 minutes the higher number is used.</li>
+<li>Items marked optional count as extras, because the ingredient-name list does not record that they are optional.</li>
+</ul></div>
+<h2>Pantry staples</h2><div class='qhead'><div>Assumed to be on hand and never counted as extras. Size, preparation and fat/salt words are ignored (“large eggs”, “extra-virgin olive oil”, “low-sodium broth”).</div><ul class='rules'>
+<li><b>Water</b>: water, ice, ice cubes, ice water</li>
+<li><b>Salt and pepper</b>: salt, pepper, black pepper, ground black pepper, ground pepper, peppercorns, seasoned salt, seasoning salt</li>
+<li><b>Fats and oils</b>: butter, margarine, oleo, shortening, vegetable shortening, oil, vegetable oil, canola oil, olive oil, corn oil, peanut oil, sunflower oil, safflower oil, cooking oil, salad oil, cooking spray</li>
+<li><b>Baking basics</b>: flour, all-purpose flour, sugar, white sugar, brown sugar, powdered sugar, confectioners sugar, icing sugar, baking soda, baking powder, cornstarch, corn starch, vanilla, vanilla extract</li>
+<li><b>Milk and eggs</b>: milk, egg, eggs, egg whites, egg yolks</li>
+<li><b>Onion and garlic</b>: onion, yellow onion, white onion, red onion, sweet onion, spanish onion, vidalia onion, garlic, garlic cloves, cloves garlic, fresh garlic</li>
+<li><b>Dried herbs and spices</b>: garlic powder, garlic salt, onion powder, dried minced onion, paprika, chili powder, cumin, ground cumin, cinnamon, ground cinnamon, nutmeg, ground nutmeg, ground ginger, ground cloves, allspice, ground allspice, cayenne, cayenne pepper, ground red pepper, red pepper flakes, crushed red pepper, crushed red pepper flakes, dry mustard, ground mustard, oregano, dried oregano, oregano leaves, thyme, dried thyme, thyme leaves, dried basil, dried parsley, parsley flakes, dried rosemary, bay leaf, bay leaves, italian seasoning, dried dill, dill weed</li>
+<li><b>Condiments</b>: ketchup, catsup, mustard, yellow mustard, prepared mustard, dijon mustard, mayonnaise, mayo, soy sauce, worcestershire sauce, hot sauce, hot pepper sauce, vinegar, white vinegar, cider vinegar, apple cider vinegar, distilled white vinegar, honey</li>
+<li><b>Broth and bouillon</b>: broth, stock, chicken broth, beef broth, vegetable broth, chicken stock, beef stock, vegetable stock, bouillon, chicken bouillon, beef bouillon, bouillon cubes, chicken bouillon cubes, beef bouillon cubes, chicken bouillon granules, beef bouillon granules</li>
+</ul><div>Everything else is an extra: fresh herbs, other fresh produce, meat and fish, cheese, cream, sour cream, yogurt, canned soups, seasoning packets and mixes, bottled sauces, and less common spices (curry powder, garam masala, turmeric, coriander).</div></div>
+<div class='note'><b>Note:</b> Ingredients are matched with hand-written rules, one set per query ingredient. There are no embeddings or fuzzy matching. These rules exist only for the ingredients in our queries and candidates. A new query ingredient needs its own rule set before it can be graded.</div>
+<p class='legend'>Ingredient colours on each recipe: <span class='query'>query ingredient</span><span class='variant'>different form</span><span class='extra'>extra</span><span class='staple'>staple</span></p>
+<h2>Queries</h2><div class='scroll'><table class='toc'><thead><tr><th>Query</th><th>Type</th><th>Query text</th><th>Recipes</th><th>Grades 2 / 1 / 0</th></tr></thead><tbody>
+<tr><td><a href='#q1'>Q1</a></td><td>Ingredients only</td><td>chickpeas, canned tomatoes, spinach</td><td>10</td><td>0 / 0 / 10</td></tr>
+<tr><td><a href='#q2'>Q2</a></td><td>Ingredients only</td><td>ground beef, potatoes, cheddar cheese, green beans</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q3'>Q3</a></td><td>Ingredients and time</td><td>eggs, spinach, feta, 20 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q4'>Q4</a></td><td>Ingredients and time</td><td>chicken thighs, rice, broccoli, 40 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q5'>Q5</a></td><td>Ingredients and time</td><td>salmon, lemon, 20 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q7'>Q7</a></td><td>Ingredients and equipment (excluded)</td><td>oats, bananas, peanut butter, no oven</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q8'>Q8</a></td><td>Ingredients and equipment (required)</td><td>zucchini, parmesan, grill</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q10'>Q10</a></td><td>Ingredients, time and equipment</td><td>shrimp, garlic, lemon, 30 minutes, grill</td><td>3</td><td>0 / 0 / 3</td></tr>
+</tbody></table></div>
+<h2 id='q1'>Q1 · Ingredients only</h2><div class='qhead'><div><b>Query:</b> chickpeas, canned tomatoes, spinach</div><div><b>Narrative:</b> The user has a can of chickpeas, a can of diced tomatoes and a bag of spinach and wants a meal that needs as little shopping as possible. Any cuisine or dish type is fine. Pantry staples are assumed to be on hand; any other ingredient counts as an extra.</div><div><b>Ingredients:</b> chickpeas, canned tomatoes, spinach</div></div>
+<div class='card' id='q1-1270874'><div class='head'><span class='badge g0'>0</span><span class='title'>Chickpea Stew With Spinach And Chorizo </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1270874</div><div><b>Ranking used:</b> run bm25_pilot #1</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/chickpea-stew-with-spinach-and-chorizo-50167023' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/chickpea-stew-with-spinach-and...</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomato juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chorizo is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: italian tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='query'>dried chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>extra-virgin olive oil</li>
+<li class='staple'>garlic</li>
+<li class='staple'>onion</li>
+<li class='extra'>rosemary</li>
+<li class='staple'>bay leaf</li>
+<li class='query'>italian tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='extra'>tomato juice</li>
+<li class='extra'>chorizo</li>
+<li class='query'>spinach<span class='tag'>spinach</span></li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 cups dried chickpeas, soaked overnight and drained · 1/4 cup plus 2 tablespoons extra-virgin olive oil · 4 garlic cloves, minced · 1 large onion, finely diced · 1 1/2 teaspoons finely chopped rosemary · 1 bay leaf · One 28-ounce can chopped Italian tomatoes, · 1 cup tomato juice · 1/2 pound soft cooked chorizo, sliced 1/4 inch thick · 1 pound spinach, thick stems discarded · Salt and freshly ground pepper</div>
+<ol>
+<li>1. In medium saucepan, cover chickpeas with 2 inches of water and bring to a boil. Reduce heat to low and simmer until chickpeas are tender, about 2 hours; add more water if chickpeas start to dry out. Drain the chickpeas and reserve 1 cup of cooking water.</li>
+<li></li>
+<li>2. In a Dutch oven, heat the olive oil; add garlic, onion, rosemary and bay leaf. Cook over moderate heat until the onion is softened, about 7 minutes. Add tomatoes and cook over moderately high heat until sizzling, about 4 minutes. Add the chorizo, the cooked chickpeas and reserved cooking water, and tomato juice; bring to a simmer. Stir in half of spinach and cook until wilted; stir in remaining spinach. Simmer over moderately low heat for 10 minutes, stirring occasionally. Season with salt and pepper.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, colander, pot, saucepan</div></div>
+<div class='card' id='q1-1772848'><div class='head'><span class='badge g0'>0</span><span class='title'>Curried Sweet Potatoes with Spinach and Chickpeas</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1772848</div><div><b>Ranking used:</b> run bm25_pilot #2</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/food/views/curried-sweet-potatoes-with-spinach-and-chickpeas-372885' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/food/views/curried-sweet-potatoes-with-spin...</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sweet potatoes is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: curry powder is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='extra'>sweet potatoes</li>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='query'>fresh spinach<span class='tag'>spinach</span></li>
+<li class='extra'>curry powder</li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 large sweet potatoes · One 16-ounce can chickpeas, drained and rinsed · One 14- to 16-ounce can low-sodium diced tomatoes · 10 to 12 ounces fresh spinach, well washed, stemmed, and coarsely chopped · 1 to 2 teaspoons good-quality curry powder, or to taste · Salt to taste</div>
+<ol>
+<li>Bake or microwave the sweet potatoes in their skins until done but still firm.</li>
+<li>When cool enough to handle, peel, and cut into large dice.</li>
+<li>Combine the chickpeas and tomatoes in a large saucepan or stir-fry pan and bring to a simmer over medium heat.</li>
+<li>Add the spinach and cover.</li>
+<li>Cook briefly, just until the spinach wilts, and stir in the sweet potatoes, curry, and salt.</li>
+<li>Stir together and cook over low heat for 5 minutes, and serve.</li>
+<li>Curried Sweet Potatoes with Spinach and Chickpeas (this page)</li>
+<li>or</li>
+<li>Curried Sweet Potatoes with Green Peas (page 195)</li>
+<li>Cucumbers and Tomatoes in Yogurt (page 39)</li>
+<li>Corn on the cob</li>
+<li>Warm pita bread</li>
+<li>Calories: 152</li>
+<li>Total Fat: 1g</li>
+<li>Protein: 6g</li>
+<li>Carbohydrate: 28g</li>
+<li>Cholesterol: 0mg</li>
+<li>Sodium: 231mg</li>
+</ol>
+<div class='eq'><b>Equipment:</b> microwave, oven, stovetop, baking dish, cutting board, knife, mixing bowl, saucepan, skillet</div></div>
+<div class='card' id='q1-1470884'><div class='head'><span class='badge g0'>0</span><span class='title'>Tuscan Chickpea Stew</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1470884</div><div><b>Ranking used:</b> run bm25_pilot #3</div><div><b>Recipe source link:</b> <a href='http://www.myrecipes.com/recipe/tuscan-chickpea-stew' target='_blank' rel='noopener'>http://www.myrecipes.com/recipe/tuscan-chickpea-stew</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: links chicken is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parmesan cheese is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='staple'>olive oil</li>
+<li class='staple'>garlic</li>
+<li class='extra'>links chicken</li>
+<li class='extra'>rosemary</li>
+<li class='staple'>pepper</li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='query'>baby spinach<span class='tag'>spinach</span></li>
+<li class='extra'>parmesan cheese</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 tablespoons olive oil, divided · 3 garlic cloves, crushed · 3 (2-ounce) links chicken, basil, and sun-dried tomato sausage, coarsely chopped (such as Gerhard&#x27;s) · 1 tablespoon chopped fresh rosemary · 1/4 teaspoon pepper · 1 (14.5-ounce) can diced tomatoes with green pepper, celery, and onions, undrained · 3 (15 1/2-ounce) cans chickpeas (garbanzo beans), undrained · 2 cups prepackaged fresh baby spinach · 1/4 cup preshredded fresh Parmesan cheese</div>
+<ol>
+<li>Heat 1 tablespoon oil in a large saucepan over medium-high heat. Add garlic and next 3 ingredients. Saute 4 minutes or until sausage is browned, stirring constantly. Add tomatoes and 2 cans chickpeas, scraping pan to loosen brown bits.</li>
+<li>Drain remaining can chickpeas. Add chickpeas to pan. Bring to a boil; cover, reduce heat, and simmer 2 minutes. Uncover and stir in spinach; cook 2 minutes or until spinach wilts. Spoon into bowls over bread, if desired. Drizzle evenly with remaining 1 tablespoon olive oil. Sprinkle evenly with Parmesan cheese.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, colander, mixing bowl, saucepan, spoon</div></div>
+<div class='card' id='q1-1060565'><div class='head'><span class='badge g0'>0</span><span class='title'>Chickpea And Spinach Stew</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1060565</div><div><b>Ranking used:</b> run bm25_pilot #4</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/chickpea-and-spinach-stew-318939' target='_blank' rel='noopener'>http://www.food.com/recipe/chickpea-and-spinach-stew-318939</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: saffron thread is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sweet paprika is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fresh ground pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: golden raisin is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='staple'>water</li>
+<li class='query'>spinach<span class='tag'>spinach</span></li>
+<li class='staple'>garlic</li>
+<li class='staple'>salt</li>
+<li class='extra'>saffron thread</li>
+<li class='extra'>sweet paprika</li>
+<li class='staple'>ground cumin</li>
+<li class='staple'>ground cloves</li>
+<li class='extra'>fresh ground pepper</li>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>extra virgin olive oil</li>
+<li class='staple'>onion</li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='extra'>golden raisin</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 cup water · 10 ounces Baby Spinach · 4 large garlic cloves, crushed · 1 teaspoon seasoning salt · 1 pinch saffron thread · 2 teaspoons sweet paprika · 1/2 teaspoon ground cumin · 1 pinch ground cloves · 1 pinch fresh ground pepper · 2 (15 ounce) cans chickpeas, with their liquid · 1/4 cup extra virgin olive oil · 1 small onion, finely chopped · 1 large tomatoes, peeled and coarsely chopped (you may substitute a small can of diced tomatoes of you like) · 1/2 cup golden raisin</div>
+<ol>
+<li>Pour the water into a large deep skillet and bring to a boil.</li>
+<li>Add the spinach leaves and cook over high heat, tossing frequently, until wilted, about 2 minutes. Drain the spinach in a colander, pressing hard on the leaves to extract the liquid. Coarsely chop the spinach.</li>
+<li>Using the flat side of a large knife, mash the garlic to a paste with salt and saffron. Transfer the garlic paste to a small bowl. Add the paprika, cumin, cloves and black pepper and mash until combined. Stir in 1/4 cup of the chickpea liquid.</li>
+<li>Wipe out the skillet. Add 2 tablespoons of the olive oil to the skillet and heat until shimmering. Add the onion and tomato and cook over moderately high heat, stirring occasionally, until they are softened, about 3 minutes. Add the spiced garlic sauce to the onion and tomato in the skillet and cook for 1 minute.</li>
+<li>Add the chickpeas and the remaining liquid to the skillet. Add the raisins and bring to a boil over moderately high heat. Add the spinach, reduce the heat to moderate, and simmer for 15 minutes. Transfer the chickpea stew to 4 deep bowls, drizzle the remaining 2 tablespoons of olive oil on top, and serve.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, colander, cutting board, knife, mixing bowl, skillet</div></div>
+<div class='card' id='q1-1353551'><div class='head'><span class='badge g0'>0</span><span class='title'>Chickpea Stew With Spinach And Chorizo </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1353551</div><div><b>Ranking used:</b> run bm25_pilot #5</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/chickpea-stew-with-spinach-and-chorizo-52822821' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/chickpea-stew-with-spinach-and...</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chorizo is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: italian tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='query'>dried chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>extra-virgin olive oil</li>
+<li class='staple'>garlic</li>
+<li class='staple'>onion</li>
+<li class='extra'>rosemary</li>
+<li class='staple'>bay leaf</li>
+<li class='query'>italian tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='extra'>chorizo</li>
+<li class='query'>spinach<span class='tag'>spinach</span></li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 cups dried chickpeas, soaked overnight and drained · 1/4 cup plus 2 tablespoons extra-virgin olive oil · 4 garlic cloves, minced · 1 large onion, finely diced · 1 1/2 teaspoons finely chopped rosemary · 1 bay leaf · One 28-ounce can Italian tomatoes, chopped, 1 cup juice reserved · 1/2 pound soft cooked chorizo, sliced 1/4 inch thick · 1 pound spinach, thick stems discarded · Salt and freshly ground pepper</div>
+<ol>
+<li>In a medium saucepan, cover the chickpeas with 2 inches of water and bring to a boil. Reduce the heat to low and simmer until the chickpeas are tender, about 2 hours; add more water as necessary to maintain the level. Drain the chickpeas and reserve 1 cup of the cooking water.</li>
+<li>In a medium, enameled cast-iron casserole, heat the olive oil. Add the garlic, onion, rosemary and bay leaf and cook over moderate heat until the onion is softened, about 7 minutes. Add the tomatoes and cook over moderately high heat until sizzling, about 4 minutes. Add the chorizo, the cooked chickpeas and their reserved cooking water and the tomato juice and bring to a simmer. Stir in half of the spinach and cook until wilted, then stir in the remaining spinach. Simmer over moderately low heat for 10 minutes, stirring occasionally. Season with salt and pepper.</li>
+<li></li>
+<li>Make Ahead The stew can be refrigerated for up to 3 days. Reheat gently</li>
+</ol>
+<div class='eq'><b>Equipment:</b> refrigerator, stovetop, colander, saucepan</div></div>
+<div class='card' id='q1-1990419'><div class='head'><span class='badge g0'>0</span><span class='title'>Chickpeas with Spinach/Revithia me Spanaki</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1990419</div><div><b>Ranking used:</b> run bm25_pilot #6</div><div><b>Recipe source link:</b> <a href='http://cookpad.com/us/recipes/360790-chickpeas-with-spinachrevithia-me-spanaki' target='_blank' rel='noopener'>http://cookpad.com/us/recipes/360790-chickpeas-with-spinachrevithia-me-spanaki</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: canned tomatoes is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomato juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: dill is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>olive oil</li>
+<li class='staple'>clove garlic</li>
+<li class='staple'>onion</li>
+<li class='extra'>tomato juice</li>
+<li class='query'>spinach<span class='tag'>spinach</span></li>
+<li class='extra'>dill</li>
+<li class='extra'>lemon</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 can chickpeas · 1 olive oil · 2 clove garlic · 1 large onion · 1 cup tomato juice · 1 lb spinach · 1/2 cup dill · 1 lemon</div>
+<ol>
+<li>Drain and rinse chickpeas.</li>
+<li>Heat oil and add garlic and onion to cook over low heat.</li>
+<li>I cut the onion into thin strips.</li>
+<li>When the onions are translucent add the chickpeas and tomato juice.</li>
+<li>Season the tomato with oregano, I also used basil and pepper.</li>
+<li>Bring it to a boil and then reduce to a simmer for about 25 minutes.</li>
+<li>Mix the spinach and dill and add it into the pot in batches.</li>
+<li>Season with salt and pepper and drizzle with some oil.</li>
+<li>Bring it to a boil and then reduce heat and let simmer till sauce has reduced and the chickpeas are tender but not mushy.</li>
+<li>Serve with lemon.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, colander, cutting board, knife, pot</div></div>
+<div class='card' id='q1-1982220'><div class='head'><span class='badge g0'>0</span><span class='title'>Chickpea Potaje Recipe colfaxBee</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1982220</div><div><b>Ranking used:</b> run bm25_pilot #7</div><div><b>Recipe source link:</b> <a href='http://www.chowhound.com/recipes/chickpea-potaje-13451' target='_blank' rel='noopener'>http://www.chowhound.com/recipes/chickpea-potaje-13451</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cardamom is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: saffron is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='staple'>garlic</li>
+<li class='staple'>olive oil</li>
+<li class='staple'>cumin</li>
+<li class='staple'>paprika</li>
+<li class='staple'>cinnamon</li>
+<li class='extra'>cardamom</li>
+<li class='extra'>saffron</li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='extra'>lemon</li>
+<li class='query'>fresh spinach<span class='tag'>spinach</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 3 cloves garlic, minced · Olive oil · 1 teaspoon cumin · 1 teaspoon paprika · 1/2 teaspoon cinnamon · 1/2 teaspoon cardamom · pinch saffron · 2 large tomatoes, chopped · 28 oz can of chickpeas, drained · Juice of 1 lemon · 1 bunch fresh spinach or other leafy greens</div>
+<ol>
+<li>In a large sauce pan, saute garlic in olive oil over medium heat until golden.</li>
+<li>Add spices to oil/garlic mixture, let toast for a minute.</li>
+<li>(Notespice measurements can be approximated), Next, add the chopped tomatoes, chickpeas and lemon juice.</li>
+<li>Cover mixture and allow to cook until tomatoes have cooked down to a saucy consistency, about 10 minutes.</li>
+<li>Wash spinach and coarsely chop.</li>
+<li>Remove chickpea mixture from heat and add spinach.</li>
+<li>Stir together and serve.</li>
+<li>Optionalcrumble creamy feta or chevre on top.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, cutting board, knife, mixing bowl, saucepan</div></div>
+<div class='card' id='q1-1258168'><div class='head'><span class='badge g0'>0</span><span class='title'>Smashed Chickpea, Sun Dried Tomato And Spinach Salad</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1258168</div><div><b>Ranking used:</b> run bm25_pilot #8</div><div><b>Recipe source link:</b> <a href='http://recipes-plus.com/api/v2.0/recipes/30569' target='_blank' rel='noopener'>http://recipes-plus.com/api/v2.0/recipes/30569</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: frozen peas is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: dill is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='extra'>frozen peas</li>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='staple'>red onion</li>
+<li class='query'>baby spinach<span class='tag'>spinach</span></li>
+<li class='extra'>lemon juice</li>
+<li class='staple'>olive oil</li>
+<li class='extra'>dill</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 1/2 cups frozen peas · 2 cans (15 oz each) chickpeas, drained and rinsed · 7 oz sun-dried tomatoes, thinly sliced · 1 small red onion, thinly sliced · 6 oz baby spinach leaves · 1/4 cup lemon juice · 2 tbsp olive oil · 2 tbsp chopped fresh dill</div>
+<ol>
+<li>Cook peas in a saucepan of boiling water for 1-2 mins, until tender. Drain; refresh with cold water. Drain.</li>
+<li>Place chickpeas in a bowl. Lightly crush using a potato masher or fork. Season.</li>
+<li>Place peas, chickpeas, tomatoes, onion, spinach, lemon juice, oil and 1/2 the dill in a large bowl. Toss to combine. Season and sprinkle with remaining dill to serve.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, colander, mixing bowl, saucepan</div></div>
+<div class='card' id='q1-2094251'><div class='head'><span class='badge g0'>0</span><span class='title'>Spinach and Chickpea Curry</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2094251</div><div><b>Ranking used:</b> run bm25_pilot #9</div><div><b>Recipe source link:</b> <a href='http://tastykitchen.com/recipes/main-courses/spinach-and-chickpea-curry/' target='_blank' rel='noopener'>http://tastykitchen.com/recipes/main-courses/spinach-and-chickpea-curry/</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: spinach is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: curry is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomato paste is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chicken is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>olive oil</li>
+<li class='extra'>curry</li>
+<li class='extra'>tomato paste</li>
+<li class='staple'>garlic</li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='staple'>cayenne pepper</li>
+<li class='extra'>chicken</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 cans (15.5 Oz. Size) Chickpeas · 3 Tablespoons Olive Oil · 2 Tablespoons Prepared Curry Paste · 3 Tablespoons Tomato Paste · 3 cloves Minced Garlic · 1/2 cans (14 Oz. Size) Diced Tomatoes With Juice · Cayenne Pepper To Taste · 1/2 cups Chicken Or Vegetable Stock · 3 cups Fresh, Cleaned Spinach</div>
+<ol>
+<li>Drain and rinse the chickpeas.</li>
+<li>Heat a saute pan to medium-high heat.</li>
+<li>When the pan is hot, add the oil and chickpeas to the pan.</li>
+<li>Let them crisp, tossing every 2 minutes in the oil.</li>
+<li>When the chickpeas have started to turn golden, add the curry paste, tomato paste, garlic, tomatoes, and a dash of cayenne pepper.</li>
+<li>Stir together for 1 minute, and add the stock.</li>
+<li>Let this simmer for at least 5 minutes.</li>
+<li>Make-ahead note: If youre not eating this right away, stop here and refrigerate for up to 3 days or leave the mixture on the stove for up to 6 hours.</li>
+<li>When sauce has simmered, taste for flavoring and add more cayenne, curry, or stock, whatever you think it needs!</li>
+<li>Right before serving, stir in the spinach and allow to wilt for 2 minutes.</li>
+<li>Glorious.</li>
+<li>Serve with naan, chutney, slaw, rice, or eat plain.</li>
+<li>You cant go wrong with this one!</li>
+</ol>
+<div class='eq'><b>Equipment:</b> refrigerator, stovetop, colander, mixing bowl, skillet</div></div>
+<div class='card' id='q1-1364188'><div class='head'><span class='badge g0'>0</span><span class='title'>Chickpeas With A Kale, Spinach And Cashew Nut Sauce</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1364188</div><div><b>Ranking used:</b> run bm25_pilot #10</div><div><b>Recipe source link:</b> <a href='http://food52.com/recipes/26306-chickpeas-with-a-kale-spinach-and-cashew-nut-sauce' target='_blank' rel='noopener'>http://food52.com/recipes/26306-chickpeas-with-a-kale-spinach-and-cashew-nut-...</a></div></div><div class='judg'><b>Grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: ginger is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: turmeric is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red cayenne pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chopped kale is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cashews is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check canned tomatoes: tomatoes (canned or fresh is not recorded in the ingredient names)</div>
+<ul class='ings'>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>oil</li>
+<li class='staple'>red onion</li>
+<li class='extra'>ginger</li>
+<li class='staple'>salt</li>
+<li class='extra'>turmeric</li>
+<li class='query'>tomatoes<span class='tag'>canned tomatoes</span></li>
+<li class='extra'>red cayenne pepper</li>
+<li class='query'>chickpeas soaked overnight<span class='tag'>chickpeas</span></li>
+<li class='staple'>garlic</li>
+<li class='query'>chopped spinach<span class='tag'>spinach</span></li>
+<li class='extra'>chopped kale</li>
+<li class='extra'>cashews</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> For the Chickpeas · 3 tablespoons oil · 1 medium sized red onion, cut into a fine dice · 1 tablespoon freshly grated ginger · 1 teaspoon salt or to taste · 1 teaspoon turmeric · 1/2 cup crushed pureed tomatoes (can be 2 large tomato freshly pureed) · 1 teaspoon red cayenne pepper or two taste · 3/4 cup dried chickpeas soaked overnight · For the greens · 3 cloves garlic, minced · 1 teaspoon salt or to taste · 3 cups chopped spinach · 2 cups chopped kale · 1 cup raw cashews soaked in 1/2 cup regular or almond milk</div>
+<ol>
+<li>Heat the oil in a heavy bottom pot for about a minute, add in the onion and saute for about 4 minutes until the onion softens and begins to turn gently golden at the edges.</li>
+<li>Add in the ginger and cook for another minute and mix in the salt, turmeric, crushed tomatoes, red cayenne pepper and the chickpeas with 2 cups of water.</li>
+<li>Once the chickpeas begin to simmer, they can be transferred to a slow cooker and cooked for 4 hours, or pressure cooked for 25 minutes or just covered and simmered for 11/2 hours stirring occasionally.</li>
+<li>Once the chickpeas are tender, heat the remaining tablespoon of oil and add in the minced garlic and salt and saute well. Add in the spinach and kale and cook until just wilted.</li>
+<li>Place the greens in a blender with the cashews and soaking liquid and puree until smooth.</li>
+<li>Stir in the creamy greens with the chickpeas and cook for five minutes mixing well. Serve with rice or bread.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> blender, slow cooker, stovetop, mixing bowl, pot</div></div>
+<h2 id='q2'>Q2 · Ingredients only</h2><div class='qhead'><div><b>Query:</b> ground beef, potatoes, cheddar cheese, green beans</div><div><b>Narrative:</b> The user wants a filling dish that uses ground beef, potatoes, a block of cheddar and green beans. Canned soups and seasoning packets count as extras.</div><div><b>Ingredients:</b> ground beef, potatoes, cheddar cheese, green beans</div></div>
+<div class='card' id='q2-1924468'><div class='head'><span class='badge g0'>0</span><span class='title'>Shepherd&#x27;s Pie</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1924468</div><div><b>Ranking used:</b> run bm25_pilot #10</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/shepherds-pie-332108' target='_blank' rel='noopener'>http://www.food.com/recipe/shepherds-pie-332108</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: corn is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: peas is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>lean ground beef<span class='tag'>ground beef</span></li>
+<li class='extra'>corn</li>
+<li class='extra'>peas</li>
+<li class='query'>green beans<span class='tag'>green beans</span></li>
+<li class='staple'>onion</li>
+<li class='staple'>garlic</li>
+<li class='query'>potatoes<span class='tag'>potatoes</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>pepper</li>
+<li class='query'>cheddar cheese<span class='tag'>cheddar cheese</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 12 lbs lean ground beef · 1 (16 ounce) can corn · 1 (16 ounce) can peas · 1 (8 ounce) can green beans · 1 medium onion, Finely Diced · 1 garlic clove · 4 -5 medium potatoes, Cooked and Mashed · salt · pepper · grated cheddar cheese</div>
+<ol>
+<li>On high heat, brown ground beef, onion, and garlic.</li>
+<li>Reduce heat and add seasoning (salt, pepper, and any other seasoning you like).</li>
+<li>Crumble ground beef into a casserole or baking dish, add corn, peas, and green beans.</li>
+<li>Cover evenly with mashed potatoes and scatter the grated cheddar cheese on top.</li>
+<li>Place in preheated 350F oven and bake for 30-35 minutes.</li>
+<li>Mashed potatoes should be golden brown and cheese should be bubbly.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, stovetop, baking dish, skillet</div></div>
+<h2 id='q3'>Q3 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> eggs, spinach, feta, 20 minutes</div><div><b>Narrative:</b> The user wants a quick breakfast from eggs, spinach and feta, ready within 20 minutes. Any appliance is fine.</div><div><b>Ingredients:</b> eggs, spinach, feta</div><div><b>Time:</b> within 20 min; over 25 min is too long</div></div>
+<div class='card' id='q3-1294473'><div class='head'><span class='badge g0'>0</span><span class='title'>Spinach Gratin </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1294473</div><div><b>Ranking used:</b> run bm25_pilot #10</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/spinach-gratin-1228892' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/spinach-gratin-1228892</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: whipping cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parmesan is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: almonds is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “wash the spinach (don&#x27;t dry it!) and cook in a frying pan until wilted.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>spinach<span class='tag'>spinach</span></li>
+<li class='query'>feta cheese<span class='tag'>feta</span></li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='extra'>whipping cream</li>
+<li class='staple'>salt</li>
+<li class='staple'>butter</li>
+<li class='extra'>parmesan</li>
+<li class='extra'>almonds</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 500 grams spinach · 100 grams feta cheese, crumbled · 3 eggs · 125 mL of whipping cream · salt &amp; pepper · 1 tablespoon butter · 2 tablespoons shredded parmesan · 2 tablespoons chopped almonds</div>
+<ol>
+<li>Preheat the oven to 225 C. Butter a gratin pan.</li>
+<li></li>
+<li>Wash the spinach (don&#x27;t dry it!) and cook in a frying pan until wilted. Drain in a collander.</li>
+<li></li>
+<li>Mix the feta, eggs, cream, salt and pepper in a small bowl.</li>
+<li></li>
+<li>Chop the spinach and mix it into the cheese-egg mixture with a fork.</li>
+<li></li>
+<li>Pour the spinach mix into the gratin pan.</li>
+<li></li>
+<li>Mix the parmesan and almonds. Distribute the mix over the spinach. Place small pats of butter on the top of the gratin.</li>
+<li></li>
+<li>Bake for 20 minutes</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>20 min</mark> <span class='meta'>“20 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “wash the spinach (don&#x27;t dry it!) and cook in a frying pan until wilted.”</div>
+<div class='eq'><b>Equipment:</b> oven, baking dish, colander, cutting board, knife, mixing bowl</div></div>
+<h2 id='q4'>Q4 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> chicken thighs, rice, broccoli, 40 minutes</div><div><b>Narrative:</b> The user wants a weeknight dinner from chicken thighs, uncooked rice and broccoli, on the table within 40 minutes including cooking the rice. Marinating time counts toward the limit.</div><div><b>Ingredients:</b> chicken thighs, rice, broccoli</div><div><b>Time:</b> within 40 min; over 50 min is too long</div></div>
+<div class='card' id='q4-2178375'><div class='head'><span class='badge g0'>0</span><span class='title'>Wet and Dry Chicken</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2178375</div><div><b>Ranking used:</b> run bm25_pilot #8</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/food/views/wet-and-dry-chicken-375422' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/food/views/wet-and-dry-chicken-375422</a></div></div><div class='judg'><b>Grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: rice is not in the ingredient list</li>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: broccoli is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: celery stalks is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: carrot is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: barbecue sauce is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 497-862 min; the limit is 40 min and anything over 50 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “cool slightly, then pour the vegetable mixture over the chicken breasts, tossing the chick”; “serve immediately with hot steamed rice or buttered rolls, and steamed broccoli, if desire”</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check chicken thighs: chicken (cut unspecified)</div>
+<ul class='ings'>
+<li class='staple'>kosher salt</li>
+<li class='staple'>freshly ground black pepper</li>
+<li class='staple'>vegetable oil</li>
+<li class='staple'>onions</li>
+<li class='extra'>celery stalks</li>
+<li class='extra'>carrot</li>
+<li class='extra'>barbecue sauce</li>
+<li class='query'>chicken<span class='tag'>chicken thighs</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 6 bone-in chicken-breast halves, or 12 bone-in chicken thighs · 2 tablespoons Neelys Barbecue Seasoning (page 22) · Kosher salt · Freshly ground black pepper · 2 tablespoons vegetable oil · 2 large onions, thinly sliced · 2 celery stalks, finely chopped · 1 large carrot, finely chopped · 2 cups Neelys Barbecue Sauce (page 25) · 1/2 cup Chicken Stock (page 28)</div>
+<ol>
+<li>Place the chicken in a 9 x 13-inch baking dish and sprinkle with Neelys Barbecue Seasoning and a generous amount of salt and pepper.</li>
+<li>Allow the chicken to marinate for at least 1 hour in the fridge, or, better yet, overnight.</li>
+<li>Preheat the oven to 325F.</li>
+<li>Allow the chicken to come to room temperature.</li>
+<li>Heat the oil in a large skillet over medium-high heat.</li>
+<li>Add the onions, celery, carrot, and a pinch of salt and pepper, and cook, stirring, until the vegetables have softened, about 7 minutes.</li>
+<li>Stir in the Neelys Barbecue Sauce and the stock.</li>
+<li>Cool slightly, then pour the vegetable mixture over the chicken breasts, tossing the chicken to coat.</li>
+<li>Bake the chicken until cooked through and tender, about 30 minutes for breasts and 40 to 45 minutes for thighs.</li>
+<li>Serve immediately with hot steamed rice or buttered rolls, and steamed broccoli, if desired.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>60 min</mark> <span class='meta'>“1 hour”</span>, <mark>360-720 min</mark> <span class='meta'>“overnight”</span>, <mark>7 min</mark> <span class='meta'>“7 minutes”</span>, <mark>30 min</mark> <span class='meta'>“30 minutes”</span>, <mark>40-45 min</mark> <span class='meta'>“40 to 45 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cool — “cool slightly, then pour the vegetable mixture over the chicken breasts, tossing the chicken to coat.”; steam — “serve immediately with hot steamed rice or buttered rolls, and steamed broccoli, if desired.”</div>
+<div class='eq'><b>Equipment:</b> grill, oven, refrigerator, stovetop, baking dish, mixing bowl, skillet</div></div>
+<h2 id='q5'>Q5 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> salmon, lemon, 20 minutes</div><div><b>Narrative:</b> The user has salmon fillets and a lemon and wants dinner within 20 minutes. Any appliance is fine. Fresh herbs count as extras.</div><div><b>Ingredients:</b> salmon, lemon</div><div><b>Time:</b> within 20 min; over 25 min is too long</div></div>
+<div class='card' id='q5-1596927'><div class='head'><span class='badge g0'>0</span><span class='title'>Roasted Salmon With Lemon And Dill</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1596927</div><div><b>Ranking used:</b> run bm25_pilot #10</div><div><b>Recipe source link:</b> <a href='http://www.yummly.com/recipe/Roasted-Salmon-With-Lemon-and-Dill-1671235' target='_blank' rel='noopener'>http://www.yummly.com/recipe/Roasted-Salmon-With-Lemon-and-Dill-1671235</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: dill is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: white wine is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>olive oil</li>
+<li class='query'>salmon fillet<span class='tag'>salmon</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>pepper</li>
+<li class='extra'>dill</li>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='extra'>white wine</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> olive oil · 1 1/2 pounds salmon fillet · salt · pepper · 6 sprigs fresh dill · 1 inch lemon sliced into 1/4 · 1/2 cup white wine</div>
+<ol>
+<li>Preheat the oven to 375.</li>
+<li>Line a baking sheet with foil and lightly coat with olive oil. Place the salmon, skin side down, on top of the foil.</li>
+<li>Season the salmon with salt and pepper. Lay dill sprigs on top of salmon and cover with lemon slices. Lightly drizzle with olive oil.</li>
+<li>Pour wine around the salmon. Fold the foil around the salmon, forming an envelope.</li>
+<li>Roast salmon until desired doneness (about 20 minutes for medium).</li>
+<li>When serving, use a spatula to separate salmon from its skin and serve with wedges of lemon. Garnish with fresh chopped dill.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>20 min</mark> <span class='meta'>“20 minutes”</span></div>
+<div class='eq'><b>Equipment:</b> oven, aluminum foil, baking sheet, spatula</div></div>
+<h2 id='q7'>Q7 · Ingredients and equipment (excluded)</h2><div class='qhead'><div><b>Query:</b> oats, bananas, peanut butter, no oven</div><div><b>Narrative:</b> The user has no working oven and wants a snack from oats, ripe bananas and peanut butter. Stovetop, microwave, blender and refrigerator steps are fine.</div><div><b>Ingredients:</b> oats, bananas, peanut butter</div><div><b>Equipment:</b> must not use oven</div></div>
+<div class='card' id='q7-1581273'><div class='head'><span class='badge g0'>0</span><span class='title'>Peanut Butter Banana Granola</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1581273</div><div><b>Ranking used:</b> run bm25_pilot #8</div><div><b>Recipe source link:</b> <a href='http://tastykitchen.com/recipes/breakfastbrunch/peanut-butter-banana-granola/' target='_blank' rel='noopener'>http://tastykitchen.com/recipes/breakfastbrunch/peanut-butter-banana-granola/</a></div></div><div class='judg'><b>Grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: peanuts is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Excluded equipment used</b> <span class='sev'>(hard)</span>: uses the oven: “heat oven to 350°f”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>peanut butter<span class='tag'>peanut butter</span></li>
+<li class='query'>banana<span class='tag'>bananas</span></li>
+<li class='staple'>honey</li>
+<li class='staple'>canola oil</li>
+<li class='query'>oats<span class='tag'>oats</span></li>
+<li class='extra'>peanuts</li>
+<li class='staple'>brown sugar</li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/2 cups Creamy Peanut Butter · 1 whole Ripe Banana, Mashed · 1/4 teaspoons Vanilla Extract · 2 Tablespoons Honey · 2 Tablespoons Canola Oil · 5-1/2 cups Oats · 1/2 cups Chopped Peanuts · 1/2 Tablespoons Brown Sugar · 1 pinch Salt</div>
+<ol>
+<li>Heat oven to 350°F.</li>
+<li>Heat peanut butter in the microwave for 20 seconds on high. Stir, then microwave again for 20 more seconds to melt the peanut butter, making it easier to stir. Mash the banana with a fork. Combine peanut butter, banana, vanilla, honey and oil in a medium bowl and mix well.</li>
+<li>In a large bowl, combine the oats, peanuts, brown sugar and salt. Mix the wet ingredients into the dry ingredients and stir until combined.</li>
+<li>Spray 2 baking sheets with cooking spray or line with parchment paper. Divide the granola in 2 and spread evenly onto the baking sheets. Bake for 10 minutes. Remove the trays, stir and rotate and bake again for an additional 7 minutes. After 7 minutes, turn the oven off and remove the trays again and stir the granola, breaking up the chunks. After 5 minutes put the trays back in the oven (that should be turned off) to allow the granola to sit in the oven and finish baking for 15 more minutes.</li>
+<li>After 15 minutes, remove the trays and allow the granola to cool. Store in airtight containers.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> microwave, <mark>oven</mark> <span class='meta'>“heat oven to 350°f”</span>, baking sheet, mixing bowl, parchment paper</div></div>
+<div class='card' id='q7-2139461'><div class='head'><span class='badge g0'>0</span><span class='title'>Peanut Butter Banana Oatmeal Breakfast Cake</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2139461</div><div><b>Ranking used:</b> run bm25_pilot #9</div><div><b>Recipe source link:</b> <a href='http://tastykitchen.com/recipes/special-dietary-needs/gluten-free/peanut-butter-banana-oatmeal-breakfast-cake/' target='_blank' rel='noopener'>http://tastykitchen.com/recipes/special-dietary-needs/gluten-free/peanut-butt...</a></div></div><div class='judg'><b>Grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: walnuts is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: shredded coconut is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chocolate chips is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Excluded equipment used</b> <span class='sev'>(hard)</span>: uses the oven: “preheat oven to 350 degrees f and grease an 8x8 baking pan”</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>flour</li>
+<li class='staple'>baking powder</li>
+<li class='staple'>baking soda</li>
+<li class='staple'>salt</li>
+<li class='staple'>oil</li>
+<li class='staple'>brown sugar</li>
+<li class='query'>bananas<span class='tag'>bananas</span></li>
+<li class='staple'>milk</li>
+<li class='extra'>walnuts</li>
+<li class='extra'>shredded coconut</li>
+<li class='extra'>chocolate chips</li>
+<li class='query'>peanut butter<span class='tag'>peanut butter</span></li>
+<li class='staple'>powdered sugar</li>
+<li class='query'>oats<span class='tag'>oats</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1- 1/2 cup Oat Flour (see Note) · 2 teaspoons Baking Powder · 1/2 teaspoons Baking Soda · 1 pinch Salt · 1/2 cups Oil (coconut Or Vegetable) · 1/2 cups Brown Sugar · 2 whole Ripe Bananas, Mashed · 13 cups Milk, Dairy Or Nondairy · 1 cup Chopped Walnuts · 1/2 cups Shredded Coconut · 1/2 cups Dark Chocolate Chips · 1 cup Peanut Butter · 1/4 cups Powdered Sugar · 6 Tablespoons Milk · 2 Tablespoons Oats For Sprinkling</div>
+<ol>
+<li>Preheat oven to 350 degrees F and grease an 8x8 baking pan.</li>
+<li>In a small bowl, whisk together the oat flour, baking powder, baking soda, and salt until combined.</li>
+<li>In the bowl of a stand mixer, on medium speed, beat together the oil, brown sugar, mashed bananas, and milk until combined.</li>
+<li>On low speed, add the flour mixture gradually until combined with the banana mixture.</li>
+<li>Add the walnuts, shredded coconut and chocolate chips, and mix on low until combined.</li>
+<li>Pour the cake batter into the greased pan and bake at 350 degrees F until golden brown, about 35-40 minutes.</li>
+<li>Let the cake cool completely before frosting.</li>
+<li>To make the peanut butter frosting, combine the peanut butter and powdered sugar in a small bowl, and gradually whisk in the milk until a thick frosting is formed.</li>
+<li>Once the cake has cooled, use an offset spatula to spread the frosting on top of the cake, and sprinkle with oats.</li>
+<li>Cut into squares, and enjoy!</li>
+<li>Note: To make the oat flour, process 1-1/2 cups oats in a food processor until the oats become flour.</li>
+<li>(Make sure the oats are labelled gluten free, if necessary.)</li>
+</ol>
+<div class='eq'><b>Equipment:</b> electric mixer, food processor, <mark>oven</mark> <span class='meta'>“preheat oven to 350 degrees f and grease an 8x8 baking pan”</span>, baking dish, cutting board, knife, mixing bowl, spatula, whisk</div></div>
+<h2 id='q8'>Q8 · Ingredients and equipment (required)</h2><div class='qhead'><div><b>Query:</b> zucchini, parmesan, grill</div><div><b>Narrative:</b> The user wants a zucchini side dish with parmesan cooked on the grill; an outdoor grill or a grill pan both count. Recipes written for the oven do not count, even if they could be adapted.</div><div><b>Ingredients:</b> zucchini, parmesan</div><div><b>Equipment:</b> must use grill</div></div>
+<div class='card' id='q8-1377148'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Zucchini With Parmesan Panko Crust</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1377148</div><div><b>Ranking used:</b> run bm25_pilot #8</div><div><b>Recipe source link:</b> <a href='http://food52.com/recipes/60775-grilled-zucchini-with-parmesan-panko-crust' target='_blank' rel='noopener'>http://food52.com/recipes/60775-grilled-zucchini-with-parmesan-panko-crust</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parsley is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: panko crumbs is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red pepper is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>zucchini<span class='tag'>zucchini</span></li>
+<li class='extra'>parsley</li>
+<li class='query'>parmesan cheese<span class='tag'>parmesan</span></li>
+<li class='extra'>panko crumbs</li>
+<li class='extra'>red pepper</li>
+<li class='staple'>olive oil</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 large zucchini · 1 teaspoon parsley, chopped · 1/4 cup parmesan cheese, grated · 1/4 cup panko crumbs · 1/4 teaspoon red pepper flakes · about 2 tablespoons olive oil for brushing</div>
+<ol>
+<li>Slice the zucchini into 1/2 inch slices the long way. Then add some salt and pepper to each side. Allow these to sit out for at least 10 minutes; the water will start to be pushed out by the salt. Then pat them dry. This prevents the zucchini from becoming super soft when it&#x27;s grilled.</li>
+<li>Mix the parsley, cheese, panko, and red pepper flakes together.</li>
+<li>Brush the zucchini lightly with the oil on one side. Place this side down on the grill on medium high heat. Cover and allow these to grill for about 8 minutes, or when you have some serious grill marks when you take a peek at the bottom of one. Before flipping, lightly (and carefully as to not spill the oil into your grill) brush the top of the zucchini with oil.</li>
+<li>Flip and sprinkle the panko mix evenly over the zucchini boats. Cook for another 8 minutes.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“this prevents the zucchini from becoming super soft when it&#x27;s grilled”</span>, cutting board, knife, mixing bowl, pastry brush</div></div>
+<div class='card' id='q8-933981'><div class='head'><span class='badge g0'>0</span><span class='title'>Roasted Tomato, Grilled Corn, And Shrimp Salad</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 933981</div><div><b>Ranking used:</b> run bm25_pilot #10</div><div><b>Recipe source link:</b> <a href='http://www.allrecipes.com/recipe/268672/roasted-tomato-grilled-corn-and-shrimp-salad/' target='_blank' rel='noopener'>http://www.allrecipes.com/recipe/268672/roasted-tomato-grilled-corn-and-shrim...</a></div></div><div class='judg'><b>Grade 0 — eight soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: parmesan is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomato with is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: shrimp is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: skewers is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: corn is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cherry tomatoes is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: feta cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: basil is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>tomato with</li>
+<li class='extra'>shrimp</li>
+<li class='extra'>skewers</li>
+<li class='extra'>corn</li>
+<li class='query'>zucchini<span class='tag'>zucchini</span></li>
+<li class='staple'>olive oil</li>
+<li class='extra'>cherry tomatoes</li>
+<li class='staple'>red onion</li>
+<li class='extra'>feta cheese</li>
+<li class='extra'>basil</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> Marie&#x27;s(R) Roasted Tomato with Parmesan &amp; Basil Vinaigrette · 8 large shrimp, peeled and deveined, or more to taste · Skewers (if wooden, soak in water the night before) · 2 ears corn, husks removed · 1 zucchini, sliced · 3 tablespoons olive oil · 1/2 cup cherry tomatoes, halved · 1/4 cup red onion, diced · 1/4 cup crumbled feta cheese · Basil leaves for garnish</div>
+<ol>
+<li>Place the shrimp on skewers. Brush Marie&#x27;s Roasted Tomato with Parmesan and Basil Vinaigrette over each piece of shrimp until evenly coated. Let marinate for 30 minutes.</li>
+<li>Brush the ears of corn and zucchini slices with olive oil, then place on the grill for 6 to 10 minutes, until grill marks appear. Place the shrimp skewers on the grill and cook 2 to 3 minutes on each side.</li>
+<li>After removing the corn and zucchini from the grill, slice the corn kernels off of each cob and cut the zucchini slices into smaller bite-sized pieces.</li>
+<li>In a medium-sized bowl, mix the corn, zucchini, tomatoes, red onion, shrimp, and feta together. Garnish with basil. Drizzle a generous amount of Marie&#x27;s Roasted Tomato with Parmesan and Basil Vinaigrette over the salad and toss together. Serve and enjoy!</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“brush the ears of corn and zucchini slices with olive oil, then place on the grill for 6 to 10 minut”</span>, oven, baking dish, cutting board, knife, mixing bowl, pastry brush, skewers</div></div>
+<h2 id='q10'>Q10 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> shrimp, garlic, lemon, 30 minutes, grill</div><div><b>Narrative:</b> The user wants grilled shrimp with garlic and lemon for dinner, ready within 30 minutes including any marinating. The recipe must cook on a grill; an outdoor grill or a grill pan both count.</div><div><b>Ingredients:</b> shrimp, garlic, lemon</div><div><b>Time:</b> within 30 min; over 37.5 min is too long</div><div><b>Equipment:</b> must use grill</div></div>
+<div class='card' id='q10-1800382'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Rosemary Shrimp Skewers</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1800382</div><div><b>Ranking used:</b> run bm25_pilot #4</div><div><b>Recipe source link:</b> <a href='http://www.foodnetwork.com/recipes/patrick-and-gina-neely/grilled-rosemary-shrimp-skewers-recipe.html' target='_blank' rel='noopener'>http://www.foodnetwork.com/recipes/patrick-and-gina-neely/grilled-rosemary-sh...</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chives is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: skewers is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='staple'>mayonnaise</li>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='extra'>chives</li>
+<li class='extra'>rosemary</li>
+<li class='staple'>olive oil</li>
+<li class='extra'>red pepper</li>
+<li class='staple'>salt</li>
+<li class='query'>shrimp<span class='tag'>shrimp</span></li>
+<li class='extra'>skewers</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 head roasted garlic · 1 cup mayonnaise · 1/2 lemon, juiced · 1 tablespoon thinly sliced fresh chives · 3 cloves garlic, finely chopped · 2 tablespoons chopped fresh rosemary leaves, plus more for garnish · 1/3 cup olive oil · 1/2 lemon, juiced · Pinch of red pepper flakes · Pinch of salt and freshly ground pepper · 1 pound extra-large shrimp (16 to 20 shrimp to the pound), peeled and deveined · Bamboo skewers, soaked in water for 30 minutes</div>
+<ol>
+<li>In a food processor blend together the garlic, mayonnaise and lemon juice.</li>
+<li>Remove to a small serving bowl and stir in the chives.</li>
+<li>For the roasted garlic dipping sauce: Heat a cast-iron grill pan.</li>
+<li>Add the garlic, rosemary, olive oil, lemon juice, red pepper flakes, salt and pepper together in a large bowl.</li>
+<li>Add the shrimp and toss to coat.</li>
+<li>Let the shrimp sit at room temperature 15 minutes.</li>
+<li>For the grilled rosemary shrimp: Skewer the shrimp on the bamboo skewers, about 3 per skewer.</li>
+<li>Grill the shrimp until cooked through, about 3 minutes on each side.</li>
+<li>Place the skewers on the platter and garnish with rosemary sprigs.</li>
+<li>Serve the shrimp with the roasted garlic dipping sauce.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>15 min</mark> <span class='meta'>“15 minutes”</span>, <mark>6 min</mark> <span class='meta'>“3 minutes on each side”</span></div>
+<div class='eq'><b>Equipment:</b> food processor, <mark>grill</mark> <span class='meta'>“for the roasted garlic dipping sauce: heat a cast-iron grill pan”</span>, mixing bowl, skewers</div></div>
+<div class='card' id='q10-1384778'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Lemon Shrimp</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1384778</div><div><b>Ranking used:</b> run bm25_pilot #8</div><div><b>Recipe source link:</b> <a href='http://food52.com/recipes/4910-grilled-lemon-shrimp' target='_blank' rel='noopener'>http://food52.com/recipes/4910-grilled-lemon-shrimp</a></div></div><div class='judg'><b>Grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red pepper is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 50-60 min; the limit is 30 min and anything over 37.5 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “hit grill to smoking hot.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>shrimp<span class='tag'>shrimp</span></li>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='extra'>red pepper</li>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='staple'>thyme</li>
+<li class='staple'>olive oil</li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 6 Medium sized shrimp, defrosted, peeled and deveined · 2 garlic cloves · 1/2 tsp red pepper flakes · 1 zested lemon · 1 Juice from the lemon · 2 tsp fresh thyme · 2 tbs Extra Virgin Olive Oil · sea salt and freshly ground pepper</div>
+<ol>
+<li>Peel and devein thawed shrimp</li>
+<li>finely chop the garlic</li>
+<li>add the chopped garlic and the red pepper flakes to a ziploc baggie.</li>
+<li>Add the zested lemon to the baggie</li>
+<li>Juice the lemon into the bag.</li>
+<li>Add the fresh thyme</li>
+<li>Add the Olive Oil to the bag with some sea salt and freshly ground black pepper</li>
+<li>Put the shrimp in the bag, and marinate for about 20-30 minutes.</li>
+<li>Hit grill to smoking hot. Put the shrimp onto skewers. If they are wooden, you must soak them for 30 minutes first.Cook until the shrimp turn pink.</li>
+<li>Serve with some sauteed fresh spinach that you saute with garlic and some lemon zest.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>20-30 min</mark> <span class='meta'>“20-30 minutes”</span>, <mark>30 min</mark> <span class='meta'>“30 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> grill — “hit grill to smoking hot.”</div>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“hit grill to smoking hot”</span>, stovetop, cutting board, grater, knife, skewers, skillet, zip-top bag</div></div>
+<div class='card' id='q10-1976361'><div class='head'><span class='badge g0'>0</span><span class='title'>Gambetti Grigliati con Rosemarino -Grilled Rosemary Garlic Shrimp</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1976361</div><div><b>Ranking used:</b> run bm25_pilot #9</div><div><b>Recipe source link:</b> <a href='http://www.foodgeeks.com/recipes/20620' target='_blank' rel='noopener'>http://www.foodgeeks.com/recipes/20620</a></div></div><div class='judg'><b>Grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fresh rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: will is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red chile is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 36-68 min; the limit is 30 min and anything over 37.5 min is too long</li>
+</ul>
+<div class='notes'><b>Notes:</b> Borderline: graded on the upper end of 36-68 min</div>
+<ul class='ings'>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='extra'>fresh rosemary</li>
+<li class='extra'>will</li>
+<li class='staple'>olive oil</li>
+<li class='extra'>red chile</li>
+<li class='query'>jumbo shrimp<span class='tag'>shrimp</span></li>
+<li class='query'>lemon wedges<span class='tag'>lemon</span></li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/4 cup finely chopped garlic, mashed to a paste with 1 tsp. coarse salt · Zest of one lemon · 2 tbsp. minced fresh rosemary · any herb will work I like mint as well · 3 tbsp. olive oil plus oil for brushing shrimp · 1 to 2 dash red chile flakes · 1 lb. jumbo shrimp U-20 · Lemon wedges as an accompaniment · Salt</div>
+<ol>
+<li>In a large bowl stir together garlic, minced herb, lemon zest, and 3 tablespoons oil, red pepper flakes and add shrimp.</li>
+<li>Marinate shrimp, covered and chilled, for 30-60 minutes.</li>
+<li>Season the shrimp with salt and add the shrimp to the grill.</li>
+<li>Grill the shrimp 3 to 4 minutes on each side, or until just cooked through.</li>
+<li>Remove to a plater, drizzle with olive oil, and serve a lemon on the side.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>30-60 min</mark> <span class='meta'>“30-60 minutes”</span>, <mark>6-8 min</mark> <span class='meta'>“3 to 4 minutes on each side”</span></div>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“season the shrimp with salt and add the shrimp to the grill”</span>, grater, mixing bowl</div></div>
+</main></body></html>

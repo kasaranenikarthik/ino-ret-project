@@ -1,0 +1,2 @@
+run,queries,nDCG@10,P@10 (grade 1+),P@10 (grade 2),judged@10
+bm25_pilot,10,0.1382,0.1600,0.0600,1.0000

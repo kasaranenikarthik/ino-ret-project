@@ -1,0 +1,4 @@
+pyarrow>=12      # reading the Parquet chunks
+duckdb>=0.10     # splitting the CSV (and, next, the BM25 index)
+matplotlib>=3.5  # optional: charts for report_stats.py --charts
+ir-measures>=0.3  # optional: evaluate.py --check cross-checks against it

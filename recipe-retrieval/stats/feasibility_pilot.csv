@@ -1,0 +1,11 @@
+qid,option,type,grade_2,grade_1,relevant,verdict,query
+1,main,Ingredients only,5,38,43,ok,"chickpeas, canned tomatoes, spinach"
+2,main,Ingredients only,12,229,241,"ok, large","ground beef, potatoes, cheddar cheese, green beans"
+3,main,Ingredients and time,4,32,36,ok,"eggs, spinach, feta, 20 minutes"
+4,main,Ingredients and time,5,112,117,ok,"chicken thighs, rice, broccoli, 40 minutes"
+5,main,Ingredients and time,73,2534,2607,"ok, large","salmon, lemon, 20 minutes"
+6,main,Ingredients and equipment (required),10,26,36,ok,"chicken breast, salsa, black beans, corn, slow cooker"
+7,main,Ingredients and equipment (excluded),15,332,347,"ok, large","oats, bananas, peanut butter, no oven"
+8,main,Ingredients and equipment (required),8,65,73,ok,"zucchini, parmesan, grill"
+9,main,"Ingredients, time and equipment",13,119,132,ok,"leftover rice, eggs, green onions, 20 minutes, no oven"
+10,main,"Ingredients, time and equipment",9,38,47,ok,"shrimp, garlic, lemon, 30 minutes, grill"

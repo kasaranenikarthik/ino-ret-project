@@ -1,0 +1,10 @@
+{
+  "Recipes": "2,231,142",
+  "Median direction steps / words per recipe": "5 / 61",
+  "Recipes with total time unverifiable": "54.8%",
+  "Recipes that can meet a 30-minute limit": "25.6%",
+  "Oven / stovetop / grill / slow cooker": "46.6% / 46.8% / 3.9% / 1.8%",
+  "Distinct canonical ingredients": "159,762",
+  "Ingredient mentions that are staples": "48.5%",
+  "Judged recipes (pilot)": "205: 63 grade 2, 40 grade 1, 102 grade 0"
+}

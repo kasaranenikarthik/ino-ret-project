@@ -1,0 +1,16 @@
+# RecipeNLG data: large and under its own licence - download it yourself (see README)
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Temporary and local files
+*.tmp
+*.duckdb
+*.duckdb.wal
+_recipenlg_full.tmp.parquet
+.DS_Store
