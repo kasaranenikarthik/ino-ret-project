@@ -1,5 +1,5 @@
 run,type,queries,nDCG@10,P@10 (grade 1+),P@10 (grade 2),judged@10
-bm25_pilot,Ingredients only,2,0.2278,0.3000,0.0500,1.0000
-bm25_pilot,Ingredients and time,3,0.0404,0.0333,0.0333,1.0000
-bm25_pilot,Ingredients and equipment,3,0.2685,0.3000,0.1333,1.0000
-bm25_pilot,"Ingredients, time and equipment",2,0.0000,0.0000,0.0000,1.0000
+bm25_eval,Ingredients only,7,0.2742,0.3857,0.1571,1.0000
+bm25_eval,Ingredients and time,7,0.0277,0.0429,0.0143,1.0000
+bm25_eval,Ingredients and equipment,7,0.0714,0.0714,0.0429,1.0000
+bm25_eval,"Ingredients, time and equipment",7,0.0290,0.0714,0.0000,1.0000

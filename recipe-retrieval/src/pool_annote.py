@@ -38,6 +38,7 @@ import csv
 import glob
 import heapq
 import html
+import io
 import json
 import math
 import os
@@ -148,7 +149,7 @@ CONCEPTS: dict[str, Concept] = {c.name: c for c in [
        block=r"garlic\s+(?:powder|granules|salt|flakes)|granulated\s+garlic|dried\s+(?:minced\s+)?garlic",
        variant=r"garlic\s+(?:powder|granules|salt|flakes)|granulated\s+garlic|dried\s+(?:minced\s+)?garlic"),
     _c("lemon", ("lemon", "realemon"), r"\blemons?\b|\brealemon\b",
-       exclude=r"lemon\s+(?:pepper|extract|curd|cake|jell-?o|gelatin|pudding|yogurt|soda|flavou?red|instant|oil)|"
+       exclude=r"lemon\s+(?:pepper|extract|curd|cake|jell-?o|gelatin|pudding|yogurt|soda|flavou?red|instant|oil|thyme|balm|verbena|basil)|"
                r"lemonade|lemongrass|lemon[\s-]+lime"),
     _c("parmesan", **_PARMESAN),
     _c("chicken breast", ("chicken", "breast", "tender", "cutlet"),
@@ -1458,20 +1459,33 @@ def write_html(pool, path, depth, final: bool = False, intro: str | None = None)
 # =============================================================================
 # 9. Completed sheet -> TREC qrels (+ pre-grade agreement)
 # =============================================================================
+def read_sheet(path: str) -> list:
+    """
+    Rows of a judging sheet saved as CSV. Tolerates what spreadsheet apps add on export: a
+    title line above the header (Numbers writes the sheet name), a byte-order mark, and ';' or
+    tab separators.
+    """
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        text = f.read()
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, l in enumerate(lines[:10]) if "qid" in l and "doc_id" in l), 0)
+    body = "".join(lines[start:])
+    try:                                       # spreadsheet apps in some regions save with ';' or tabs
+        delimiter = csv.Sniffer().sniff(body[:8192], delimiters=",;\t").delimiter
+    except csv.Error:
+        delimiter = ","
+    # only the separator is sniffed: the sniffer can guess quoting wrongly, and every spreadsheet
+    # app writes standard CSV quoting (a quote inside a cell is doubled)
+    return list(csv.DictReader(io.StringIO(body, newline=""), dialect=csv.excel, delimiter=delimiter))
+
+
 def write_qrels(sheet_path, out_path, log=print, accept_pregrades: bool = False):
     """Completed annotation sheet -> TREC qrels; duplicates inherit the grade.
     accept_pregrades: a row with an empty final_grade takes its (manually verified) pre_grade."""
     if not sheet_path.lower().endswith(".csv"):
         raise SystemExit(f"{sheet_path} is not a .csv file. Save the sheet as CSV (Excel: File > Save As > "
                          "CSV UTF-8; Numbers: File > Export To > CSV) and point --sheet at that file.")
-    with open(sheet_path, newline="", encoding="utf-8-sig") as f:
-        sample = f.read(8192)
-        f.seek(0)
-        try:                                   # spreadsheet apps in some regions save with ';' or tabs
-            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
-        except csv.Error:
-            dialect = csv.excel
-        rows = list(csv.DictReader(f, dialect=dialect))
+    rows = read_sheet(sheet_path)
     cols = list(rows[0].keys()) if rows else []
     missing = [c for c in ("qid", "doc_id", "pre_grade", "final_grade") if c not in cols]
     if missing:

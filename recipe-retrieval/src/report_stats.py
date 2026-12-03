@@ -33,7 +33,7 @@ import time
 from collections import Counter
 from datetime import date
 
-from pool_annote import staple_category
+from pool_annote import read_sheet, staple_category
 from time_euip import as_list, canonical_record, resolve_parquet_columns
 
 SECTIONS = ("corpus", "fields", "ingredients", "quality", "judgments")
@@ -136,6 +136,13 @@ class Report:
             meta[s] = json.load(open(os.path.join(sdir, s + ".json")))
         order = list(meta)
         keys = {k: v for s in order for k, v in meta[s]["key"].items()}
+        eval_csv = os.path.join(self.out, "eval_summary.csv")
+        if os.path.exists(eval_csv):                       # headline scores from the latest evaluate.py run
+            with open(eval_csv, newline="", encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    keys[f"Evaluation, {r['run']}"] = (
+                        f"nDCG@10 {float(r['nDCG@10']):.3f}, P@10 {float(r['P@10 (grade 1+)']):.2f} (grade 1+) / "
+                        f"{float(r['P@10 (grade 2)']):.2f} (grade 2), {float(r['judged@10']):.0%} judged, {r['queries']} queries")
         lines = ["# Statistics for the final report", "",
                  "Rebuilt by `src/report_stats.py` from the sections saved in `stats/sections/` "
                  "(and `stats/eval_summary.md` from `evaluate.py`).", ""]
@@ -379,8 +386,7 @@ def judgments_section(rep: Report, pools: list, label: str):
     name = re.sub(r"\W+", "_", label.strip()) or "judgments"
     per_q, by_src, queries, dups, rounds = {}, Counter(), {}, Counter(), []
     for pool in pools:
-        with open(pool, newline="", encoding="utf-8-sig") as f:
-            rows = list(csv.DictReader(f))
+        rows = read_sheet(pool)
         if not rows or "final_grade" not in rows[0]:
             print(f"  judgments: {pool} has no final_grade column; skipped")
             continue
@@ -477,7 +483,7 @@ def charts(out: str, d: dict | None, per_q: dict | None, log=print, label: str =
         made.append("appliances.png")
     if per_q:
         qs = sorted(per_q, key=lambda x: int(x) if x.isdigit() else x)
-        fig, ax = plt.subplots(figsize=(7, 4))
+        fig, ax = plt.subplots(figsize=(max(7, 0.3 * len(qs) + 2.5), 4.2))   # wider when there are many queries
         bottom = [0] * len(qs)
         for g, grade_label in (("2", "grade 2"), ("1", "grade 1"), ("0", "grade 0")):
             vals = [per_q[q][g] for q in qs]
@@ -486,6 +492,8 @@ def charts(out: str, d: dict | None, per_q: dict | None, log=print, label: str =
         ax.set_ylabel("Judged recipes")
         ax.set_title("Grades per query")
         ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+        if len(qs) > 12:
+            plt.setp(ax.get_xticklabels(), rotation=90, fontsize=8)
         ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), frameon=False)
         name = f"judgments_per_query_{re.sub(r'\W+', '_', label.strip()) or 'judgments'}.png"
         fig.tight_layout(); fig.savefig(os.path.join(cdir, name), dpi=200); plt.close(fig)

@@ -1,0 +1,7 @@
+{
+  "generated": "2026-12-03",
+  "input": "pools/eval_pool.csv, pools/eval_topup.csv",
+  "key": {
+    "Judged recipes (eval)": "568: 187 grade 2, 108 grade 1, 273 grade 0"
+  }
+}

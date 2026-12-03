@@ -1,0 +1,1311 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Relevance judgments</title><style>
+:root{--bg:#fafaf8;--card:#fff;--fg:#1d1d1b;--mute:#6b6b66;--line:#e4e2dc;--q:#d8f0dc;--st:#ecebe7;--ex:#fadcd9;
+--opt:#fbf0c9;--var:#fde2c4;--g2:#2e7d32;--g1:#b26a00;--g0:#c62828;--hl:#fff3b0}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#20201e;--fg:#ecebe6;--mute:#a09f98;--line:#34332f;
+--q:#1f3d25;--st:#2c2c29;--ex:#4a2523;--opt:#4a4020;--var:#4d3418;--hl:#4d4520}}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:24px}
+main{max-width:980px;margin:auto}h2{margin:40px 0 4px}.narr{color:var(--mute);margin:0 0 6px}
+.cons{font-size:13px;color:var(--mute);margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.title{font-weight:600;font-size:16px}
+.meta{font-size:12px;color:var(--mute)}.badge{font-weight:700;border-radius:6px;padding:1px 8px;color:#fff}
+.g2{background:var(--g2)}.g1{background:var(--g1)}.g0{background:var(--g0)}
+.judg{margin:6px 0}.notes{font-size:13px;color:var(--mute)}
+.ings{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none}
+.ings li{border-radius:6px;padding:2px 8px;font-size:13px}.query{background:var(--q)}.staple{background:var(--st)}
+.extra{background:var(--ex)}.optional{background:var(--opt)}.variant{background:var(--var)}
+.tag{font-size:11px;color:var(--mute);margin-left:4px}ol{margin:6px 0 6px 20px;padding:0}ol li{margin:2px 0}
+.time,.eq{font-size:13px;margin-top:6px}mark{background:var(--hl);color:inherit}
+.legend span{display:inline-block;border-radius:6px;padding:1px 8px;margin-right:6px;font-size:12px}
+.qhead{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:6px 0 4px}
+.qhead div{margin:3px 0}
+.scroll{overflow-x:auto}.toc{border-collapse:collapse;width:100%;font-size:14px}
+.toc th,.toc td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.toc th{color:var(--mute);font-weight:600}a{color:inherit}
+.rules{margin:4px 0 10px 20px;padding:0}.rules li{margin:2px 0}
+.cardmeta{margin:6px 0 2px}.cardmeta div{margin:1px 0}.cardmeta a{word-break:break-all}
+.viol{margin:4px 0 6px 20px;padding:0}.viol li{margin:3px 0}.viol li.hard b{color:var(--g0)}
+.sev{color:var(--mute);font-size:12px}.ok{color:var(--g2);margin:4px 0}
+.note{border-left:4px solid var(--g1);background:var(--card);padding:8px 14px;margin:12px 0;border-radius:6px}
+code{font-size:12px;word-break:break-all}
+</style></head><body><main>
+<h1>Relevance judgments</h1>
+<p class='narr'>Recipes in the top 10 of bm25_eval that had no judgment yet, with near-duplicate recipes merged. Rows marked as near-duplicates of a judged recipe come with that grade filled in.</p>
+<p class='narr'>These are draft grades; confirm or override each in <code>final_grade</code> in the CSV.</p>
+<h2>Grading rubric</h2><div class='qhead'><div><b>Grades</b></div><ul class='rules'>
+<li><b>2</b>: uses every query ingredient, nothing beyond pantry staples, and meets every time and equipment constraint</li>
+<li><b>1</b>: exactly one soft violation</li>
+<li><b>0</b>: two or more soft violations, or any hard violation</li>
+</ul><div><b>Soft violations</b> (each counts once)</div><ul class='rules'>
+<li>Each extra ingredient beyond the pantry staples</li>
+<li>Each query ingredient that is missing</li>
+<li>Each query ingredient used in a different form (fresh tomatoes for canned, linguine for spaghetti); a pantry staple standing in, such as garlic powder for garlic, is not a violation</li>
+<li>Stated time over the limit by up to 25%</li>
+<li>Total time can&#x27;t be verified because a substantial step gives no duration, such as “cook rice per package directions” (counts once)</li>
+</ul><div><b>Hard violations</b> (any one gives grade 0)</div><ul class='rules'>
+<li>Stated time more than 25% over the limit</li>
+<li>A required appliance is not used</li>
+<li>An excluded appliance is used</li>
+<li>None of the query ingredients are used</li>
+</ul><div><b>Sources</b></div><ul class='rules'>
+<li>Ingredients are judged from the recipe&#x27;s ingredient-name list only.</li>
+<li>Time and equipment are judged from the directions only.</li>
+<li>Time is the sum of the durations the directions state, including marinating and resting; for a range such as 35–40 minutes the higher number is used.</li>
+<li>Items marked optional count as extras, because the ingredient-name list does not record that they are optional.</li>
+</ul></div>
+<h2>Pantry staples</h2><div class='qhead'><div>Assumed to be on hand and never counted as extras. Size, preparation and fat/salt words are ignored (“large eggs”, “extra-virgin olive oil”, “low-sodium broth”).</div><ul class='rules'>
+<li><b>Water</b>: water, ice, ice cubes, ice water</li>
+<li><b>Salt and pepper</b>: salt, pepper, black pepper, ground black pepper, ground pepper, peppercorns, seasoned salt, seasoning salt</li>
+<li><b>Fats and oils</b>: butter, margarine, oleo, shortening, vegetable shortening, oil, vegetable oil, canola oil, olive oil, corn oil, peanut oil, sunflower oil, safflower oil, cooking oil, salad oil, cooking spray</li>
+<li><b>Baking basics</b>: flour, all-purpose flour, sugar, white sugar, brown sugar, powdered sugar, confectioners sugar, icing sugar, baking soda, baking powder, cornstarch, corn starch, vanilla, vanilla extract</li>
+<li><b>Milk and eggs</b>: milk, egg, eggs, egg whites, egg yolks</li>
+<li><b>Onion and garlic</b>: onion, yellow onion, white onion, red onion, sweet onion, spanish onion, vidalia onion, garlic, garlic cloves, cloves garlic, fresh garlic</li>
+<li><b>Dried herbs and spices</b>: garlic powder, garlic salt, onion powder, dried minced onion, paprika, chili powder, cumin, ground cumin, cinnamon, ground cinnamon, nutmeg, ground nutmeg, ground ginger, ground cloves, allspice, ground allspice, cayenne, cayenne pepper, ground red pepper, red pepper flakes, crushed red pepper, crushed red pepper flakes, dry mustard, ground mustard, oregano, dried oregano, oregano leaves, thyme, dried thyme, thyme leaves, dried basil, dried parsley, parsley flakes, dried rosemary, bay leaf, bay leaves, italian seasoning, dried dill, dill weed</li>
+<li><b>Condiments</b>: ketchup, catsup, mustard, yellow mustard, prepared mustard, dijon mustard, mayonnaise, mayo, soy sauce, worcestershire sauce, hot sauce, hot pepper sauce, vinegar, white vinegar, cider vinegar, apple cider vinegar, distilled white vinegar, honey</li>
+<li><b>Broth and bouillon</b>: broth, stock, chicken broth, beef broth, vegetable broth, chicken stock, beef stock, vegetable stock, bouillon, chicken bouillon, beef bouillon, bouillon cubes, chicken bouillon cubes, beef bouillon cubes, chicken bouillon granules, beef bouillon granules</li>
+</ul><div>Everything else is an extra: fresh herbs, other fresh produce, meat and fish, cheese, cream, sour cream, yogurt, canned soups, seasoning packets and mixes, bottled sauces, and less common spices (curry powder, garam masala, turmeric, coriander).</div></div>
+<div class='note'><b>Note:</b> Ingredients are matched with hand-written rules, one set per query ingredient. There are no embeddings or fuzzy matching. These rules exist only for the ingredients in our queries and candidates. A new query ingredient needs its own rule set before it can be graded.</div>
+<p class='legend'>Ingredient colours on each recipe: <span class='query'>query ingredient</span><span class='variant'>different form</span><span class='extra'>extra</span><span class='staple'>staple</span></p>
+<h2>Queries</h2><div class='scroll'><table class='toc'><thead><tr><th>Query</th><th>Type</th><th>Query text</th><th>Recipes</th><th>Draft grades 2 / 1 / 0</th></tr></thead><tbody>
+<tr><td><a href='#q106'>Q106</a></td><td>Ingredients only</td><td>bacon, potatoes, eggs, cheddar cheese</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q107'>Q107</a></td><td>Ingredients only</td><td>sweet potato, black beans</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q108'>Q108</a></td><td>Ingredients only</td><td>pork chops, apples</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q110'>Q110</a></td><td>Ingredients only</td><td>zucchini, carrots, eggs</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q112'>Q112</a></td><td>Ingredients and time</td><td>shrimp, garlic, 15 minutes</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q115'>Q115</a></td><td>Ingredients and time</td><td>mushrooms, green onions, eggs, 10 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q116'>Q116</a></td><td>Ingredients and time</td><td>sausage, potatoes, 30 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q117'>Q117</a></td><td>Ingredients and time</td><td>yogurt, bananas, 10 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q120'>Q120</a></td><td>Ingredients and time</td><td>chicken thighs, potatoes, carrots, 60 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q121'>Q121</a></td><td>Ingredients and equipment (required)</td><td>chicken thighs, potatoes, carrots, slow cooker</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q123'>Q123</a></td><td>Ingredients and equipment (required)</td><td>pork chops, apples, slow cooker</td><td>8</td><td>0 / 0 / 8</td></tr>
+<tr><td><a href='#q124'>Q124</a></td><td>Ingredients and equipment (required)</td><td>salmon, lemon, grill</td><td>4</td><td>0 / 0 / 4</td></tr>
+<tr><td><a href='#q126'>Q126</a></td><td>Ingredients and equipment (required)</td><td>eggs, cheddar cheese, microwave</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q128'>Q128</a></td><td>Ingredients and equipment (required)</td><td>chickpeas, garlic, lemon, food processor</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q129'>Q129</a></td><td>Ingredients and equipment (excluded)</td><td>chicken breast, broccoli, no oven</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q131'>Q131</a></td><td>Ingredients, time and equipment</td><td>eggs, cheddar cheese, 5 minutes, microwave</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q132'>Q132</a></td><td>Ingredients, time and equipment</td><td>salmon, lemon, 30 minutes, grill</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q134'>Q134</a></td><td>Ingredients, time and equipment</td><td>chicken breast, broccoli, rice, 30 minutes, no oven</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q135'>Q135</a></td><td>Ingredients, time and equipment</td><td>apples, oats, 10 minutes, microwave</td><td>1</td><td>0 / 1 / 0</td></tr>
+<tr><td><a href='#q140'>Q140</a></td><td>Ingredients, time and equipment</td><td>bananas, yogurt, 5 minutes, blender</td><td>1</td><td>0 / 1 / 0</td></tr>
+</tbody></table></div>
+<h2 id='q106'>Q106 · Ingredients only</h2><div class='qhead'><div><b>Query:</b> bacon, potatoes, eggs, cheddar cheese</div><div><b>Narrative:</b> The user has bacon, potatoes, eggs and a block of cheddar and wants a breakfast or brunch dish that uses all four.</div><div><b>Ingredients:</b> bacon, potatoes, eggs, cheddar cheese</div></div>
+<div class='card' id='q106-1891734'><div class='head'><span class='badge g0'>0</span><span class='title'>Breakfast Casserole</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1891734</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/breakfast-casserole-299760' target='_blank' rel='noopener'>http://www.food.com/recipe/breakfast-casserole-299760</a></div></div><div class='judg'><b>Draft grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: scallions is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parmesan cheese is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>potatoes<span class='tag'>potatoes</span></li>
+<li class='query'>bacon<span class='tag'>bacon</span></li>
+<li class='extra'>scallions</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='extra'>parmesan cheese</li>
+<li class='staple'>milk</li>
+<li class='query'>cheddar cheese<span class='tag'>cheddar cheese</span></li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 large potatoes · 12 lb thick sliced bacon · 2 scallions · 5 large eggs · 12 cup parmesan cheese · 1 12 cups milk · 1 cup cheddar cheese (divided) · salt and pepper</div>
+<ol>
+<li>The night before, peel and half potatoes into four equal parts.</li>
+<li>Cook in boiling water for 15 minutes, drain and cool potatoes before putting them into a refrigerator storage bag and refrigerate overnight.</li>
+<li>Preheat oven to 375F.</li>
+<li>Morning prep: In a 9-inch cast iron skillet, cook bacon that has been diced until almost crisp.</li>
+<li>Remove to a paper towel, reserving half of the drippings.</li>
+<li>Put pare boiled potatoes through a large grater, making hash browns and put in hot skillet.</li>
+<li>Lightly mix potatoes with the two diced scallions to coat with oil.</li>
+<li>Over medium heat, cook potatoes, stirring occasionally, until lightly browned.</li>
+<li>Turn off heat.</li>
+<li>In a bowl, mix the eggs, Parmesan, milk, salt and pepper.</li>
+<li>Set aside.</li>
+<li>Press cooked potatoes in skillet down lightly to form a loose &quot;crust&quot;.</li>
+<li>Sprinkle cooked bacon bits evenly over potato crust.</li>
+<li>Pour egg mixture over potatoes and bacon, and sprinkle half of the cheddar on top.</li>
+<li>Put into preheated oven on middle shelf for 20 minutes.</li>
+<li>Put remaining cheddar cheese on top, and bake for an addition 10 minutes.</li>
+<li>Remove from oven, let rest on top of stove for 5 minutes.</li>
+<li>Slice pie style into 6 equal portions, Serve with topping of choice ( salsa, sour cream, ketchup, etc.</li>
+<li>Meat substitutions: ham, breakfast sausage, Canadian bacon, Mexican chorizo (casings removed), Spanish chorizo (diced).</li>
+<li>Add in cooked veggies if you wish.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, refrigerator, stovetop, baking dish, colander, cutting board, grater, knife, mixing bowl, skillet</div></div>
+<h2 id='q107'>Q107 · Ingredients only</h2><div class='qhead'><div><b>Query:</b> sweet potato, black beans</div><div><b>Narrative:</b> The user has a sweet potato and a can of black beans and wants a vegetarian meal that uses both. Tortillas, avocado and fresh herbs count as extras.</div><div><b>Ingredients:</b> sweet potato, black beans</div></div>
+<div class='card' id='q107-1607320'><div class='head'><span class='badge g0'>0</span><span class='title'>The Stuffed Ranchero</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1607320</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.yummly.com/recipe/The-Stuffed-Ranchero-1464324' target='_blank' rel='noopener'>http://www.yummly.com/recipe/The-Stuffed-Ranchero-1464324</a></div></div><div class='judg'><b>Draft grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomatoes is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lime is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cilantro is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>sweet potatoes<span class='tag'>sweet potato</span></li>
+<li class='query'>black beans<span class='tag'>black beans</span></li>
+<li class='extra'>tomatoes</li>
+<li class='staple'>garlic</li>
+<li class='staple'>onion</li>
+<li class='extra'>lime</li>
+<li class='extra'>cilantro</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 sweet potatoes · 1 cup black beans · 1 tomatoes chopped · 1 clove minced garlic · 2 tablespoons minced onion · 1/2 lime · 2 tablespoons chopped cilantro</div>
+<ol>
+<li>Cook sweet potato in microwave for 5-10 minutes, until soft (tip: puncture sweet potato with a fork a few times and cover with a moist paper towel to help it cook quicker OR
+If you are using an oven, cook at 400F degrees for about 45 minutes</li>
+<li>Chop tomato, onions, cilantro and garlic, and mix together to make a salsa</li>
+<li>Optional: In a bowl, season black beans with cumin, chili powder and garlic powder to taste</li>
+<li>Cut sweet potato in half, and gently mash the two halves with a fork</li>
+<li>Pour black beans into the potato, then top with the salsa mix</li>
+<li>Finish off with lime juice and chopped cilantro</li>
+<li>Optional: You can add cumin, chili powder and garlic powder to beans or leave the beans plain</li>
+</ol>
+<div class='eq'><b>Equipment:</b> microwave, oven, cutting board, knife, mixing bowl</div></div>
+<h2 id='q108'>Q108 · Ingredients only</h2><div class='qhead'><div><b>Query:</b> pork chops, apples</div><div><b>Narrative:</b> The user has pork chops and a few apples and wants a dinner that pairs them. Applesauce and apple juice are not apples and count as extras.</div><div><b>Ingredients:</b> pork chops, apples</div></div>
+<div class='card' id='q108-1700713'><div class='head'><span class='badge g0'>0</span><span class='title'>Pork Chops with Sweet-and-Sour Apples</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1700713</div><div><b>Ranking used:</b> run bm25_eval #6</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/food/views/pork-chops-with-sweet-and-sour-apples-102523' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/food/views/pork-chops-with-sweet-and-sour-a...</a></div></div><div class='judg'><b>Draft grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: vegetable oil spray is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: apple juice is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>vegetable oil spray</li>
+<li class='query'>pork chops<span class='tag'>pork chops</span></li>
+<li class='staple'>oregano</li>
+<li class='staple'>vegetable oil</li>
+<li class='query'>golden delicious<span class='tag'>apples</span></li>
+<li class='staple'>onion</li>
+<li class='extra'>apple juice</li>
+<li class='staple'>apple cider vinegar</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> Nonstick vegetable oil spray · 4 5-ounce boneless pork chops (each about 3/4 inch thick) · 1 teaspoon dried oregano · 1 tablespoon vegetable oil · 2 Golden Delicious or Rome Beauty apples, unpeeled, cored, cut into 1/2-inch wedges · 1 large onion, cut into 1/2-inch wedges · 1/3 cup unsweetened apple juice · 1/4 cup apple cider vinegar</div>
+<ol>
+<li>Spray large nonstick skillet with nonstick spray and heat over medium-high heat.</li>
+<li>Sprinkle pork chops with salt and pepper.</li>
+<li>Add pork to skillet; saute 4 minutes.</li>
+<li>Sprinkle pork chops with 1/2 teaspoon oregano; turn pork chops and saute just until cooked through, about 2 minutes.</li>
+<li>Transfer to plate; cover with foil.</li>
+<li>Heat oil in the same skillet over medium-high heat.</li>
+<li>Add apple and onion wedges and remaining 1/2 teaspoon oregano.</li>
+<li>Saute until apples and onion are tender and golden, about 10 minutes.</li>
+<li>Return pork and any accumulated juices to skillet.</li>
+<li>Pour apple juice and vinegar over; cook until pork is heated through and liquid is slightly reduced, about 1 minute.</li>
+<li>Season to taste with salt and pepper.</li>
+<li>Transfer pork and apple mixture to plates and serve.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, aluminum foil, skillet</div></div>
+<div class='card' id='q108-1250979'><div class='head'><span class='badge g0'>0</span><span class='title'>Breaded Pork Chops With Caramelized Apple Rings And Apple Sauce</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1250979</div><div><b>Ranking used:</b> run bm25_eval #8</div><div><b>Recipe source link:</b> <a href='http://recipes-plus.com/api/v2.0/recipes/20027' target='_blank' rel='noopener'>http://recipes-plus.com/api/v2.0/recipes/20027</a></div></div><div class='judg'><b>Draft grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: crème fraîche is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: breadcrumbs is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: flaxseed is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sage is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check pork chops: pork (cut not recorded; check it is chops)</div>
+<ul class='ings'>
+<li class='query'>eating apples<span class='tag'>apples</span></li>
+<li class='extra'>crème fraîche</li>
+<li class='extra'>breadcrumbs</li>
+<li class='extra'>flaxseed</li>
+<li class='query'>pork<span class='tag'>pork chops</span></li>
+<li class='extra'>sage</li>
+<li class='staple'>flour</li>
+<li class='staple'>egg</li>
+<li class='staple'>oil</li>
+<li class='staple'>sugar</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 4 None eating apples, 2 peeled, cored and chopped, 2 cored and cut into rings · 2 tbsp creme fraiche · 75 g breadcrumbs · 1 tsp flaxseed · 4 None pork steaks (about 120g each) · 1/2 tsp dried sage · 50 g plain flour · 1 None egg, beaten · 4 tbsp oil · 2 tsp sugar</div>
+<ol>
+<li>Core and chop 2 of the apples. Core and cut remaining 2 apples into rings. For the apple sauce, place the chopped apples in a saucepan with 2 tbsp water and simmer until softened. Remove from the heat and mash. Stir in the creme fraiche and season with salt and black pepper. Set aside.</li>
+<li>Mix the breadcrumbs and flaxseed in a shallow dish. Season the pork chops with salt and black pepper and sprinkle with the sage. Coat the pork chops in the flour then in the egg and then in the breadcrumbs. Heat 2 tbsp of the oil in a large skillet on medium heat. Fry the pork chops in batches until golden on both sides, adding the remaining oil as needed.</li>
+<li>Sprinkle the apple rings on both sides with the sugar. Heat a skillet and cook the apple rings for 2 mins on each side until caramelized. Serve with the pork chops and apple sauce.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, baking dish, cutting board, knife, saucepan, skillet</div></div>
+<h2 id='q110'>Q110 · Ingredients only</h2><div class='qhead'><div><b>Query:</b> zucchini, carrots, eggs</div><div><b>Narrative:</b> The user has zucchini, carrots and eggs and wants a dish that uses all three, savoury or baked. Flour, sugar and other pantry staples are assumed to be on hand.</div><div><b>Ingredients:</b> zucchini, carrots, eggs</div></div>
+<div class='card' id='q110-1590795'><div class='head'><span class='badge g0'>0</span><span class='title'>Zucchini Alfredo Pie</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1590795</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://tastykitchen.com/recipes/breakfastbrunch/eggs-breakfastbrunch/zucchini-alfredo-pie/' target='_blank' rel='noopener'>http://tastykitchen.com/recipes/breakfastbrunch/eggs-breakfastbrunch/zucchini...</a></div></div><div class='judg'><b>Draft grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: basil is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parsley falkes is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parmesan sauce is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: pie crusts is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parmesan cheese is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>cooking oil</li>
+<li class='staple'>butter</li>
+<li class='query'>zucchini<span class='tag'>zucchini</span></li>
+<li class='staple'>onion</li>
+<li class='query'>carrots<span class='tag'>carrots</span></li>
+<li class='staple'>garlic</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='extra'>basil</li>
+<li class='staple'>oregano</li>
+<li class='extra'>parsley falkes</li>
+<li class='staple'>salt</li>
+<li class='staple'>pepper</li>
+<li class='extra'>parmesan sauce</li>
+<li class='extra'>pie crusts</li>
+<li class='extra'>parmesan cheese</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 Tablespoon Cooking Oil · 2 Tablespoons Butter · 1 Large Zucchini · 1/2 Onion, Chopped · 1 cup Shredded Carrots · 1 Tablespoon Minced Garlic · 11 Eggs · 1 teaspoon Dried Basil · 1/2 teaspoons Dried Oregano · 1/2 teaspoons Parsley Falkes · 1 teaspoon Salt · 1/2 teaspoons Pepper · 1 jar (16 Oz. Size) Roasted Garlic Parmesan Sauce · 2 Unbaked 9-inch Pie Crusts · 1/2 cups Shredded Parmesan Cheese · 1/4 cups Shredded Cheddar</div>
+<ol>
+<li>1. Preheat oven to 375 F. Slice zucchini into thin, round semi-circles. Heat a large saute pan over medium heat with the oil and butter then add the zucchini. Add onions, carrots and garlic. Saute over medium heat until zucchini slices are slightly softened. Remove from heat.</li>
+<li>2. In a large bowl, beat 10 of the eggs (set 1 aside) together with basil, oregano, parsley flakes, salt, pepper and Alfredo sauce.</li>
+<li>3. Spray two 9-inch pie pans with butter-flavored non-stick spray and press a pie crust into each pan.</li>
+<li>4. Place half the carrot and zucchini mixture in each, spreading it out evenly. Layer half of the Parmesan cheese between the two pies then layer on all of the cheddar cheese.</li>
+<li>5. Pour all of the egg mixture over top, dividing evenly between the two pie pans.</li>
+<li>6. Evenly add remaining zucchini and carrot mixture. Sprinkle remaining Parmesan cheese on top.</li>
+<li>7. Separate the yolk from the remaining egg, beat the yolk then brush the edges of the pie crusts with the yolk.</li>
+<li>8. Cover each with a sheet of foil coated in spray butter and bake at 375 F for 30-35 minutes or until the center is just set.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, stovetop, aluminum foil, cutting board, knife, mixing bowl, pastry brush, pie dish, skillet, whisk</div></div>
+<div class='card' id='q110-1092938'><div class='head'><span class='badge g0'>0</span><span class='title'>Seared Scallops With Zucchini And Carrot Cakes</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1092938</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/seared-scallops-with-zucchini-and-carrot-cakes-129659' target='_blank' rel='noopener'>http://www.food.com/recipe/seared-scallops-with-zucchini-and-carrot-cakes-129659</a></div></div><div class='judg'><b>Draft grade 0 — 10 soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sour cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: heavy cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon zest is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: dill is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: scallions is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sweet whole kernel corn is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: scallops is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomatoes is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>cream</li>
+<li class='extra'>sour cream</li>
+<li class='extra'>heavy cream</li>
+<li class='extra'>lemon juice</li>
+<li class='extra'>lemon zest</li>
+<li class='extra'>dill</li>
+<li class='extra'>scallions</li>
+<li class='query'>zucchini<span class='tag'>zucchini</span></li>
+<li class='query'>carrots<span class='tag'>carrots</span></li>
+<li class='staple'>onions</li>
+<li class='extra'>sweet whole kernel corn</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='staple'>flour</li>
+<li class='staple'>butter</li>
+<li class='staple'>salt</li>
+<li class='extra'>scallops</li>
+<li class='extra'>tomatoes</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> Dill Cream · 1/2 cup sour cream or 1/2 cup mascarpone cheese · 1/4 cup heavy cream · 3 tablespoons lemon juice · 1 tablespoon minced lemon zest · 2 tablespoons dill, fresh, chopped · 2 tablespoons scallions or 2 tablespoons chives, minced · Zucchini and Carrot Cakes · 2 medium zucchini, shredded · 2 medium carrots, shredded · 3 tablespoons grated onions · 1 cup sweet whole kernel corn · 4 large eggs · 3 tablespoons chopped fresh dill · 1/2 cup flour, sifted · 1 -2 tablespoon butter or 1 -2 tablespoon olive oil · salt and pepper · Scallops · 16 large scallops · finely chopped red and yellow tomatoes</div>
+<ol>
+<li>For the cream, combine sour cream, heavy cream, lemon juice, lemon zest, dill, scallions, salt and pepper in a bowl and mix well.</li>
+<li>For the zucchini carrot cakes, twist the zucchini and carrots in a dry kitchen towel to remove excess moisture.</li>
+<li>Mix with the onion, corn, eggs and dill in a bowl. Whisk in the flour, salt and pepper. Let stand for 20-30 minutes.</li>
+<li>Heat the butter in a saute pan. Add the zucchini mixture by 1/4 cupfuls and saute until golden brown on both sides. Keep warm.</li>
+<li>For the scallops, pat scallops with paper towel to dry well. Sear in a hot skillet until golden brown on both sides. Season to taste.</li>
+<li>To assemble, place one vegetable cake on each plate and top each with 1 scallop. Top with the dill cream and finely chopped tomatoes.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, grater, mixing bowl, skillet, whisk</div></div>
+<h2 id='q112'>Q112 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> shrimp, garlic, 15 minutes</div><div><b>Narrative:</b> The user wants a fast dinner from shrimp and garlic, ready within 15 minutes. Pasta or rice served alongside counts as an extra.</div><div><b>Ingredients:</b> shrimp, garlic</div><div><b>Time:</b> within 15 min; over 18.75 min is too long</div></div>
+<div class='card' id='q112-1145654'><div class='head'><span class='badge g0'>0</span><span class='title'>Pesto Risoni With Mango-Curry Shrimps</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1145654</div><div><b>Ranking used:</b> run bm25_eval #6</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/pesto-risoni-with-mango-curry-shrimps-534084' target='_blank' rel='noopener'>http://www.food.com/recipe/pesto-risoni-with-mango-curry-shrimps-534084</a></div></div><div class='judg'><b>Draft grade 0 — six soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: curry powder is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: mangoes is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: risoni is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cilantro is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “cook the shrimp.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>shrimp<span class='tag'>shrimp</span></li>
+<li class='staple'>olive oil</li>
+<li class='extra'>curry powder</li>
+<li class='extra'>mangoes</li>
+<li class='extra'>lemon juice</li>
+<li class='staple'>salt</li>
+<li class='extra'>risoni</li>
+<li class='extra'>cilantro</li>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='staple'>pepper</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 150 g shrimp or 150 g prawns, peeled, deveined · 15 ml olive oil · 1/2 teaspoon curry powder · 50 g mangoes, ripe, cut into small cubes · 15 ml lemon juice · 1 pinch salt · 100 g risoni, uncooked · 20 g cilantro or 20 g coriander · 4 g garlic, peeled, crushed · 1/2 teaspoon pepper · 100 ml olive oil · 15 ml lemon juice · 1/2 teaspoon salt</div>
+<ol>
+<li>Bring a pot of water to a boil.</li>
+<li>Combine shrimp, olive oil, curry powder, lemon juice, and salt in a bowl. Set aside.</li>
+<li>Cook risoni for 8 minutes or until al dente.</li>
+<li>While pasta is boiling, prepare the pesto. Combine cilantro, garlic, pepper, olive oil, lemon juice, and salt in a food processor and pulse until smooth. Set aside.</li>
+<li>Cook the shrimp. In a lightly oiled pan, add the shrimps together with the marinade. Cook for two minutes on one side. Flip the shrimps and add in the mangos. Cook for another 2 minutes.</li>
+<li>Drain the risoni and toss in a bowl with the cilantro pesto.</li>
+<li>Transfer risoni to a serving plate and top with the shrimps and mangos.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>8 min</mark> <span class='meta'>“8 minutes”</span>, <mark>2 min</mark> <span class='meta'>“two minutes”</span>, <mark>2 min</mark> <span class='meta'>“2 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “cook the shrimp.”</div>
+<div class='eq'><b>Equipment:</b> food processor, stovetop, colander, mixing bowl, pot</div></div>
+<div class='card' id='q112-1838291'><div class='head'><span class='badge g0'>0</span><span class='title'>African Grilled Shrimp with Peri Peri</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1838291</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://online-cookbook.com/goto/cook/rpage/000975' target='_blank' rel='noopener'>http://online-cookbook.com/goto/cook/rpage/000975</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fresh cilantro is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cilantro is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: white wine is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 112 min; the limit is 15 min and anything over 18.75 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “mix together ingredients for garlic butter and cook over low heat until butter is melted.”; “remove shrimp from marinade (reserve marinade) and broil or grill, basting with garlic-but”; “bring to a boil, cover and turn heat on lowest setting.”</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>lemon juice</li>
+<li class='staple'>olive oil</li>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='extra'>fresh cilantro</li>
+<li class='staple'>salt</li>
+<li class='query'>fresh shrimp<span class='tag'>shrimp</span></li>
+<li class='staple'>butter</li>
+<li class='extra'>cilantro</li>
+<li class='staple'>sugar</li>
+<li class='staple'>onion</li>
+<li class='extra'>red pepper</li>
+<li class='extra'>rice</li>
+<li class='extra'>white wine</li>
+<li class='staple'>chicken broth</li>
+<li class='extra'>lemon</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/4 cup (60 ml) lemon juice · 1/2 cup (125 ml) olive oil · 3 cloves garlic, crushed · 1-1/2 tsp (7 ml). Peri Peri · 1 tbsp (15 ml). fresh cilantro · salt and pepper to taste · 1-1/2 lbs (.7 kg). fresh shrimp, shelled and cleaned · 1/2 cup (125 ml) butter · 1 tbsp (15 ml). chopped garlic · 1 tbsp (15 ml). cilantro · 1-1/2 tsp (7 ml). Peri Peri · salt and pepper · pinch of sugar · 1 chopped onion · 1 chopped red pepper · 1 cup (225 ml) rice, rinsed · 1/2 cup (125 ml) white wine (optional, but increase stock a bit) · 2 cups (475 ml) chicken broth · fresh cilantro, to garnish · lemon or lime juice, to garnish · -</div>
+<ol>
+<li>Mix the marinade ingrediants together and pour over shrimp.</li>
+<li>Marinade for 30 minutes to an hour; set aside while preparing garlic butter.</li>
+<li>Mix together ingredients for garlic butter and cook over low heat until butter is melted.</li>
+<li>Remove shrimp from marinade (reserve marinade) and broil or grill, basting with garlic-butter until shrimp is cooked.</li>
+<li>Serve with rice (recipe follows).</li>
+<li>Saute onion and red pepper in the reserved marinade until they are soft and translucent.</li>
+<li>Add rice and saute rice in the onion/pepper/marinade mixture for a couple of minutes, to bring out a nice toasty flavor.</li>
+<li>Turn up the heat and add the chicken stock and wine.</li>
+<li>Bring to a boil, cover and turn heat on lowest setting.</li>
+<li>Cook/steam rice until done, about twenty minutes.</li>
+<li>Serve rice with shrimp and garlic butter and garnish with cilantro and lemon juice.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>30 min</mark> <span class='meta'>“30 minutes”</span>, <mark>60 min</mark> <span class='meta'>“an hour”</span>, <mark>2 min</mark> <span class='meta'>“a couple of minutes”</span>, <mark>20 min</mark> <span class='meta'>“twenty minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “mix together ingredients for garlic butter and cook over low heat until butter is melted.”; grill — “remove shrimp from marinade (reserve marinade) and broil or grill, basting with garlic-butter until shrimp is ”; set — “bring to a boil, cover and turn heat on lowest setting.”</div>
+<div class='eq'><b>Equipment:</b> grill, oven, stovetop, mixing bowl, skillet</div></div>
+<h2 id='q115'>Q115 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> mushrooms, green onions, eggs, 10 minutes</div><div><b>Narrative:</b> The user wants a very quick meal from mushrooms, green onions and eggs, such as an omelet or scramble, ready within 10 minutes.</div><div><b>Ingredients:</b> mushrooms, green onions, eggs</div><div><b>Time:</b> within 10 min; over 12.5 min is too long</div></div>
+<div class='card' id='q115-995571'><div class='head'><span class='badge g0'>0</span><span class='title'>Hungarian Omelet</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 995571</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/hungarian-omelet-139922' target='_blank' rel='noopener'>http://www.food.com/recipe/hungarian-omelet-139922</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sweet hungarian paprika is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sour cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fresh parsley is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 26-29 min; the limit is 10 min and anything over 12.5 min is too long</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>butter</li>
+<li class='staple'>yellow onion</li>
+<li class='query'>mushrooms<span class='tag'>mushrooms</span></li>
+<li class='extra'>sweet hungarian paprika</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>ground pepper</li>
+<li class='extra'>sour cream</li>
+<li class='extra'>fresh parsley</li>
+<li class='query'>green onion<span class='tag'>green onions</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 5 tablespoons butter · 1 medium yellow onion, chopped · 1 cup sliced mushrooms · 1/2 cup sweet Hungarian paprika · 6 eggs, beaten · 1/2 teaspoon salt · 1/2 teaspoon ground pepper · sour cream · chopped fresh parsley · green onion</div>
+<ol>
+<li>Heat butter in a large skillet over medium heat.</li>
+<li>Add the onion and saute til golden, 8-10 minutes.</li>
+<li>Add mushrooms and paprika.</li>
+<li>Cook, stirring occasionally til mushrooms start to wilt about 5 minutes.</li>
+<li>Whisk egggs, salt and peppers in a small bowl.</li>
+<li>Reduce heat to low.</li>
+<li>Pour in the egg mixture over the top of veggies in the skillet.</li>
+<li>Cook omelet slowly for about 10 minutes, or until done enough to flip over without running.</li>
+<li>Flip and cook 3-4 minutes on the other side.</li>
+<li>Cut omelet into wedge and serve with a dollop of sour cream and sprinkling of parsley and green onion.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>8-10 min</mark> <span class='meta'>“8-10 minutes”</span>, <mark>5 min</mark> <span class='meta'>“5 minutes”</span>, <mark>10 min</mark> <span class='meta'>“10 minutes”</span>, <mark>3-4 min</mark> <span class='meta'>“3-4 minutes”</span></div>
+<div class='eq'><b>Equipment:</b> stovetop, cutting board, knife, mixing bowl, skillet, whisk</div></div>
+<h2 id='q116'>Q116 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> sausage, potatoes, 30 minutes</div><div><b>Narrative:</b> The user wants dinner from sausage and potatoes, ready within 30 minutes. Any kind of sausage counts; cooking the potatoes counts toward the limit.</div><div><b>Ingredients:</b> sausage, potatoes</div><div><b>Time:</b> within 30 min; over 37.5 min is too long</div></div>
+<div class='card' id='q116-1477346'><div class='head'><span class='badge g0'>0</span><span class='title'>Dinner Tonight: Sausage, Potato, And Mushroom Roast Recipe</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1477346</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.seriouseats.com/recipes/2009/10/dinner-tonight-sausage-potato-and-mushroom-roast-recipe.html' target='_blank' rel='noopener'>http://www.seriouseats.com/recipes/2009/10/dinner-tonight-sausage-potato-and-...</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: sausage is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: types is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: white mushrooms is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parsley is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 40-50 min; the limit is 30 min and anything over 37.5 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “turn the sausages once during cooking.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>potatoes<span class='tag'>potatoes</span></li>
+<li class='extra'>types</li>
+<li class='extra'>white mushrooms</li>
+<li class='staple'>olive oil</li>
+<li class='staple'>salt</li>
+<li class='extra'>parsley</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 pounds fingerling potatoes or other small waxy potato cut into chunks · 4 raw sausages of various types (such as andouille, lamb, pork, etc) · 1 box white mushrooms, stems removed and halved · Olive oil as needed · Salt and pepper to taste · 2 tablespoons chopped parsley</div>
+<ol>
+<li>Preheat the oven to 400°F. Wash and scrub the potatoes and cut into bite-size chunks. Transfer to a roasting pan or dish that holds all the ingredients snugly. Douse the potatoes quite generously with olive oil and toss with salt and pepper. Roast, undisturbed, for about 20 minutes.</li>
+<li>Remove the pan from the oven and stir up the potatoes gently. Distribute the mushrooms into the pan and toss them to coat with the oil, then nestle the sausages near the center. Drizzle the sausages with a bit of oil and return to the oven for 20 to 30 minutes, depending on the size of the sausages and potato chunks. Turn the sausages once during cooking.</li>
+<li>Season to taste with salt and pepper. Cut the sausages in half or quarters, and sprinkle everything with the parsley. Serve alone or perhaps with a little mustard.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>20 min</mark> <span class='meta'>“20 minutes”</span>, <mark>20-30 min</mark> <span class='meta'>“20 to 30 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “turn the sausages once during cooking.”</div>
+<div class='eq'><b>Equipment:</b> oven, baking dish, cutting board, knife, mixing bowl</div></div>
+<h2 id='q117'>Q117 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> yogurt, bananas, 10 minutes</div><div><b>Narrative:</b> The user wants a snack or breakfast from yogurt and bananas, ready within 10 minutes. Smoothies and parfaits are fine; granola and other fruit count as extras.</div><div><b>Ingredients:</b> yogurt, bananas</div><div><b>Time:</b> within 10 min; over 12.5 min is too long</div></div>
+<div class='card' id='q117-1906781'><div class='head'><span class='badge g0'>0</span><span class='title'>Christmas Cake for Babies</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1906781</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://cookpad.com/us/recipes/144389-christmas-cake-for-babies' target='_blank' rel='noopener'>http://cookpad.com/us/recipes/144389-christmas-cake-for-babies</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: pancake mix is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: appropriate is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 10-15 min; the limit is 10 min and anything over 12.5 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “scoop the desired amount of yogurt onto the paper towel, cover it with plastic wrap and ch”; “insert a bamboo skewer at the center and if it comes out clean, it is done cooking.”</li>
+</ul>
+<div class='notes'><b>Notes:</b> Borderline: graded on the upper end of 10-15 min</div>
+<ul class='ings'>
+<li class='extra'>pancake mix</li>
+<li class='staple'>milk</li>
+<li class='staple'>egg</li>
+<li class='query'>banana<span class='tag'>bananas</span></li>
+<li class='query'>yogurt<span class='tag'>yogurt</span></li>
+<li class='extra'>appropriate</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 bag Pancake mix · 150 ml Milk (or baby formula) · 1 Egg · 1 Banana · 1 Yogurt · 1 appropriate quantity Your favorite fruit</div>
+<ol>
+<li>Prepare it the day before yogurt cream.</li>
+<li>Place a colander in a bowl and line the colander with a paper towel.</li>
+<li>Scoop the desired amount of yogurt onto the paper towel, cover it with plastic wrap and chill it in the refrigerator.</li>
+<li>The liquid from the yogurt will drain over night and the yogurt will turn into a heavy cream like cream.</li>
+<li>Preheat the steamer.</li>
+<li>Mash the banana finely with a fork.</li>
+<li>Beat the egg in a bowl and stir in the milk.</li>
+<li>Add the pancake mix to the bowl, add the mashed banana, and mix it together.</li>
+<li>Fill the muffin cups 60-70% full with the batter.</li>
+<li>Place the muffin cups in the prepared steamer.</li>
+<li>Steam them for 10-15 minutes.</li>
+<li>Insert a bamboo skewer at the center and if it comes out clean, it is done cooking.</li>
+<li>For decoration Put the yogurt cream in a small serving bowl.</li>
+<li>Place the steamed banana bread on the yogurt cream.</li>
+<li>Top the steamed bread with some of the remaining yogurt cream.</li>
+<li>It will look beautiful if you use a piping bag to decorate the top!</li>
+<li>Garnish with your favorite fruit and other decorating accessories suitable for the event, such as Christmas or a birthday, for the finishing touch!</li>
+<li>If you have not introduced regular milk to your child, use baby formula instead.</li>
+<li>Please do not forget to take off all the decorations before letting your child eat the cake.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>10-15 min</mark> <span class='meta'>“10-15 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> chill — “scoop the desired amount of yogurt onto the paper towel, cover it with plastic wrap and chill it in the refrig”; cook — “insert a bamboo skewer at the center and if it comes out clean, it is done cooking.”</div>
+<div class='eq'><b>Equipment:</b> oven, refrigerator, colander, mixing bowl, muffin tin, pastry bag, plastic wrap, skewers, whisk</div></div>
+<h2 id='q120'>Q120 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> chicken thighs, potatoes, carrots, 60 minutes</div><div><b>Narrative:</b> The user wants a dinner from chicken thighs, potatoes and carrots, ready within 60 minutes. Any appliance is fine; canned soups count as extras.</div><div><b>Ingredients:</b> chicken thighs, potatoes, carrots</div><div><b>Time:</b> within 60 min; over 75 min is too long</div></div>
+<div class='card' id='q120-1092844'><div class='head'><span class='badge g0'>0</span><span class='title'>Lemon-Scented Crispy Chicken Thighs, Potatoes &amp; Baby Carrots</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1092844</div><div><b>Ranking used:</b> run bm25_eval #8</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/lemon-scented-crispy-chicken-thighs-potatoes-baby-carrots-531756' target='_blank' rel='noopener'>http://www.food.com/recipe/lemon-scented-crispy-chicken-thighs-potatoes-baby-...</a></div></div><div class='judg'><b>Draft grade 0 — six soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: carrots is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: baguette is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: heirloom baby is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemons is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon thyme is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parsley is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check chicken thighs: chicken (cut unspecified)</div>
+<ul class='ings'>
+<li class='extra'>baguette</li>
+<li class='query'>red new potatoes<span class='tag'>potatoes</span></li>
+<li class='staple'>canola oil</li>
+<li class='query'>chicken<span class='tag'>chicken thighs</span></li>
+<li class='staple'>kosher salt</li>
+<li class='staple'>yellow onion</li>
+<li class='staple'>garlic</li>
+<li class='extra'>heirloom baby</li>
+<li class='extra'>lemons</li>
+<li class='extra'>lemon thyme</li>
+<li class='extra'>parsley</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/2 baguette, cubed · 12 ounces small red new potatoes, halved · canola oil · 8 bone-in chicken thighs, skin on · kosher salt and freshly cracked black pepper · 1 large yellow onion, sliced · 6 garlic cloves, peeled and smashed · 12 ounces heirloom baby multi-colored carrots (or supermarket baby carrots, scrubbed and tops removed) · 2 lemons, cut into wedges · 1 small bunch fresh lemon thyme (or thyme sprigs) · fresh parsley leaves, for garnish</div>
+<ol>
+<li>Preheat the oven to 325 degrees F.</li>
+<li>Place the cubed baguette on a sheet tray and bake 10 minutes to dry out. Reserve.</li>
+<li>Add the potatoes to a pot of simmering water and simmer until you just take the bite off, 10 minutes (we will cook these again in the skillet). Remove and reserve.</li>
+<li>Turn up the oven temperature to 425 degrees F.</li>
+<li>Heat a 14-inch heavy-bottomed skillet on high and coat with canola oil. Sprinkle the chicken thighs with salt and pepper. Sear the chicken skin-side down, working in batches if needed, until golden brown, 4 to 5 minutes. Flip and cook another 2 minutes. Remove the chicken from the skillet, reserving all of the fat in the pan.</li>
+<li>Add the onions, sprinkle with salt and sweat until translucent and softened, 1 to 2 minutes. Add the garlic and cook 1 minute. Add the baguette cubes, reserved potatoes and carrots, and sprinkle with salt and pepper. Add the lemon wedges and lemon thyme. Toss all the ingredients in the fat with an additional glug of oil if needed. Arrange the thighs on top and place in the oven until the thighs reach 160 degrees F, about 15 minutes.</li>
+<li>Garnish with parsley and serve.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>10 min</mark> <span class='meta'>“10 minutes”</span>, <mark>10 min</mark> <span class='meta'>“10 minutes”</span>, <mark>4-5 min</mark> <span class='meta'>“4 to 5 minutes”</span>, <mark>2 min</mark> <span class='meta'>“2 minutes”</span>, <mark>1-2 min</mark> <span class='meta'>“1 to 2 minutes”</span>, <mark>1 min</mark> <span class='meta'>“1 minute”</span>, <mark>15 min</mark> <span class='meta'>“15 minutes”</span></div>
+<div class='eq'><b>Equipment:</b> oven, stovetop, baking dish, mixing bowl, pot, skillet</div></div>
+<h2 id='q121'>Q121 · Ingredients and equipment (required)</h2><div class='qhead'><div><b>Query:</b> chicken thighs, potatoes, carrots, slow cooker</div><div><b>Narrative:</b> The user wants to start dinner in the slow cooker before work. The recipe must use the slow cooker and all three ingredients; there is no time limit. Canned soups count as extras.</div><div><b>Ingredients:</b> chicken thighs, potatoes, carrots</div><div><b>Equipment:</b> must use slow cooker</div></div>
+<div class='card' id='q121-1342784'><div class='head'><span class='badge g0'>0</span><span class='title'>Slow Cooker Cheesy Chicken &amp; Potatoes </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1342784</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/slow-cooker-cheesy-chicken-potatoes-52879421' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/slow-cooker-cheesy-chicken-pot...</a></div></div><div class='judg'><b>Draft grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: carrots is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: green bell pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream of chicken soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cheddar cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fresh parsley is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check chicken thighs: chicken (cut unspecified)</div>
+<ul class='ings'>
+<li class='query'>chicken<span class='tag'>chicken thighs</span></li>
+<li class='extra'>green bell pepper</li>
+<li class='query'>red potatoes<span class='tag'>potatoes</span></li>
+<li class='staple'>paprika</li>
+<li class='extra'>cream of chicken soup</li>
+<li class='staple'>flour</li>
+<li class='extra'>cheddar cheese</li>
+<li class='staple'>worcestershire sauce</li>
+<li class='staple'>salt</li>
+<li class='extra'>fresh parsley</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 6 skinless, bone in chicken thighs ·  1 green bell pepper ·  3 large red potatoes ·  11/2 teaspoons paprika ·  One 10.75 ounce can cream of chicken soup ·  2 tablespoons all-purpose flour ·  11/2 cup shredded cheddar cheese ·  11/2 teaspoons Worcestershire sauce ·  Salt and pepper ·  Chopped fresh parsley, for garnish</div>
+<ol>
+<li>1. Coat the inside of your slow cooker with non-stick cooking spray. Set it to HIGH.</li>
+<li></li>
+<li>2. Remove ends and seeds from bell pepper, and dice. Wash potatoes, cut in half, and then cut into thin slices. Place the peppers and then potatoes into the bottom of the slow cooker.</li>
+<li></li>
+<li>3. Sprinkle paprika over the chicken thighs, and rub to spread the seasoning evenly.</li>
+<li></li>
+<li>4. Layer 3 chicken thighs on top of the potatoes. Portion half the soup over the thighs and spread to coat. Layer the remaining 3 thighs on top and then coat with remaining soup.</li>
+<li></li>
+<li>5. Cover the slow cooker, and cook for 3 to 4 hours.</li>
+<li></li>
+<li>6. Using a slotted spoon, remove the chicken, potatoes, and peppers to a dish; set aside.</li>
+<li></li>
+<li>7. Add flour to cooking liquids, and whisk until there are no clumps. Add cheese, and stir until melted. Add Worcestershire sauce, and stir to combine. Season with salt and pepper, to taste.</li>
+<li></li>
+<li>8. Plate the chicken, potatoes, and pepper. Spoon sauce over everything, and garnish with parsley.</li>
+<li></li>
+<li>Notes</li>
+<li></li>
+<li>This dish can also be cooked at LOW for 6 to 8 hours.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>slow cooker</mark> <span class='meta'>“coat the inside of your slow cooker with non-stick cooking spray”</span>, baking dish, cutting board, knife, mixing bowl, slotted spoon, spoon, whisk</div></div>
+<h2 id='q123'>Q123 · Ingredients and equipment (required)</h2><div class='qhead'><div><b>Query:</b> pork chops, apples, slow cooker</div><div><b>Narrative:</b> The user wants pork chops cooked with apples in the slow cooker. The recipe must use the slow cooker; there is no time limit.</div><div><b>Ingredients:</b> pork chops, apples</div><div><b>Equipment:</b> must use slow cooker</div></div>
+<div class='card' id='q123-1693849'><div class='head'><span class='badge g0'>0</span><span class='title'>Slow Cooker Pork &amp; Apples</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1693849</div><div><b>Ranking used:</b> run bm25_eval #1</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/slow-cooker-pork-apples-520707' target='_blank' rel='noopener'>http://www.food.com/recipe/slow-cooker-pork-apples-520707</a></div></div><div class='judg'><b>Draft grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork tenderloin instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: apple cider is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='variant'>pork tenderloin<span class='tag'>pork chops</span></li>
+<li class='query'>apples<span class='tag'>apples</span></li>
+<li class='extra'>apple cider</li>
+<li class='staple'>apple cider vinegar</li>
+<li class='staple'>honey</li>
+<li class='staple'>cinnamon</li>
+<li class='staple'>brown sugar</li>
+<li class='staple'>salt</li>
+<li class='query'>apple<span class='tag'>apples</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 lbs pork tenderloin, most of the fat trimmed off · 1 large Granny Smith apples · 34 cup apple cider (or apple juice) · 14 cup apple cider vinegar · 12 cup honey · 1 tablespoon cinnamon · 1 tablespoon brown sugar · 14 teaspoon salt · 1 honeycrisp apple, sliced</div>
+<ol>
+<li>Slice 2-3 inch slits in pork tenderloin with a serrated knife.</li>
+<li>Place 1-2 apple slices per slit.</li>
+<li>Pour apple cider and vinegar into the slow cooker.</li>
+<li>Place remaining apple slices in bottom of the slow cooker.</li>
+<li>Drizzle 1/2 of the honey over apple slices.</li>
+<li>Place pork on top of apple slices.</li>
+<li>Drizzle the remaining honey over everything.</li>
+<li>Sprinkle cinnamon, sugar and salt over everything.</li>
+<li>Place lid on slow cooker and cook on low for 8 hours.</li>
+<li>9.</li>
+<li>Remove pork from slow cooker.</li>
+<li>Using a slotted spoon, remove apples and place in a separate bowl.</li>
+<li>Slice pork and serve with apples on top.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>slow cooker</mark> <span class='meta'>“pour apple cider and vinegar into the slow cooker”</span>, cutting board, knife, mixing bowl, slotted spoon</div></div>
+<div class='card' id='q123-1994762'><div class='head'><span class='badge g0'>0</span><span class='title'>Slow Cooker Chipotle Cranberry Apple Pork Tacos</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1994762</div><div><b>Ranking used:</b> run bm25_eval #2</div><div><b>Recipe source link:</b> <a href='http://tastykitchen.com/recipes/main-courses/slow-cooker-chipotle-cranberry-apple-pork-tacos/' target='_blank' rel='noopener'>http://tastykitchen.com/recipes/main-courses/slow-cooker-chipotle-cranberry-a...</a></div></div><div class='judg'><b>Draft grade 0 — 11 soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: pork chops is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: ginger powder is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cloves is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tenderloin is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: no sugar is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cranberries is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: maple syrup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: adobo sauce is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: yogurt is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: white corn tortillas is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: green onion is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>cinnamon</li>
+<li class='staple'>salt</li>
+<li class='extra'>ginger powder</li>
+<li class='extra'>cloves</li>
+<li class='staple'>pepper</li>
+<li class='extra'>tenderloin</li>
+<li class='extra'>no sugar</li>
+<li class='extra'>cranberries</li>
+<li class='extra'>maple syrup</li>
+<li class='extra'>adobo sauce</li>
+<li class='query'>apples<span class='tag'>apples</span></li>
+<li class='extra'>yogurt</li>
+<li class='extra'>white corn tortillas</li>
+<li class='extra'>green onion</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/2 Tablespoons Cinnamon · 3/4 teaspoons Salt · 1/2 teaspoons Ginger Powder · 18 teaspoons Cloves · Pinch Of Pepper · 1- 1/2 pound Pork Tenderloin · 1 cup No Sugar Added Apple Juice · 2 cups Cranberries (Fresh Or Thawed Frozen) · 2 Tablespoons Maple Syrup · 1/2 Tablespoons Adobo Sauce (from A Can Of Chipotle Peppers In Adobo Sauce) · 3 Large Apples (I Used Fuji), Spiralized With 3mm Blade · 1 Tablespoon Maple Syrup · 1/2 Tablespoons Cinnamon · 1/4 cups Plain, Non-fat Greek Yogurt · 4 teaspoons Pure Maple Syrup · White Corn Tortillas, For Serving · Chopped Green Onion For Garnish</div>
+<ol>
+<li>For the pork: In a small bowl, combine cinnamon, salt, ginger powder, cloves, and a pinch of pepper.</li>
+<li>Dry off the pork tenderloin and rub the spice mixture all over it, making sure to really press it into all sides so its evenly coated.</li>
+<li>Combine apple juice, cranberries, maple syrup and adobo sauce in the bottom of a 5-quart slow cooker, stirring to mix well.</li>
+<li>Add pork into the slow cooker, spooning the juices over top and really nestling the pork among the cranberries.</li>
+<li>Cover and cook on low for 78 hours, or until meat is very tender and falls apart.</li>
+<li>Mine took 8 hours.</li>
+<li>Once the pork is cooked, transfer to a cutting board.</li>
+<li>Using a potato masher, mash up all the liquid in the slow cooker, so that the cranberries break down, mix into the juice, and thicken it.</li>
+<li>Using two forks, shred pork and place back into the slow cooker.</li>
+<li>Mix to coat with the juices (see note).</li>
+<li>For the apple noodles: Once pork is shredded, mix apple noodles with maple syrup, cinnamon and a pinch of salt and pepper in a small bowl.</li>
+<li>For the sauce: In a separate small bowl, stir together Greek yogurt with maple syrup.</li>
+<li>Serve the pork on a tortilla, top with apple noodles, a drizzle of the yogurt sauce, and a sprinkle of green onions, if desired.</li>
+<li>Devour.</li>
+<li>Note: The pork is very moist and juicy once mixed back into the slow cooker after shredding, as this is how Mr. FFF and I like our meat.</li>
+<li>If theres too much juice for you, feel free to remove some from the slow cooker!</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>slow cooker</mark> <span class='meta'>“combine apple juice, cranberries, maple syrup and adobo sauce in the bottom of a 5-quart slow cooker”</span>, cutting board, grater, mixing bowl</div></div>
+<div class='card' id='q123-1819990'><div class='head'><span class='badge g0'>0</span><span class='title'>Sweet and Hot Apple Slow Cooker Pork</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1819990</div><div><b>Ranking used:</b> run bm25_eval #4</div><div><b>Recipe source link:</b> <a href='http://allrecipes.com/recipe/sweet-and-hot-apple-slow-cooker-pork/' target='_blank' rel='noopener'>http://allrecipes.com/recipe/sweet-and-hot-apple-slow-cooker-pork/</a></div></div><div class='judg'><b>Draft grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: apples is not in the ingredient list</li>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork shoulder roast instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lucky leaf is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chile peppers is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sweet potatoes is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>lucky leaf</li>
+<li class='staple'>cooking spray</li>
+<li class='extra'>chile peppers</li>
+<li class='staple'>salt</li>
+<li class='staple'>ground black pepper</li>
+<li class='staple'>paprika</li>
+<li class='variant'>pork shoulder roast<span class='tag'>pork chops</span></li>
+<li class='extra'>sweet potatoes</li>
+<li class='staple'>onion</li>
+<li class='staple'>all-purpose flour</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 (21 ounce) can LUCKY LEAF Premium Apple Pie Filling · Non-stick cooking spray · 2 chipotle chile peppers in adobo sauce, chopped* · 1/2 teaspoon salt · 1/2 teaspoon ground black pepper · 1/2 teaspoon smoked paprika · 1 (2 1/2 pound) boneless pork shoulder roast · 3 medium sweet potatoes, peeled and cut in 1-inch cubes · 1 large onion, chopped · 3 tablespoons all-purpose flour</div>
+<ol>
+<li>Lightly coat a 5- to 6-quart slow cooker with nonstick cooking spray.</li>
+<li>In a small bowl, combine chipotle peppers, salt, pepper, and paprika.</li>
+<li>Rub mixture over the pork.</li>
+<li>Place pork in the slow cooker.</li>
+<li>Top with sweet potatoes, onion and LUCKY LEAF Apple Pie Filling.</li>
+<li>Cover; cook on low-heat setting for 6 to 8 hours or on high-heat setting for 3 to 4 hours.</li>
+<li>Remove pork and apple mixture from slow cooker.</li>
+<li>Cover with foil and let stand 10 minutes.</li>
+<li>Transfer cooking liquid to a medium saucepan.</li>
+<li>Stir together 1/4 cup water and 3 tablespoons flour.</li>
+<li>Add to saucepan.</li>
+<li>Cook over medium-high heat until mixture is thickened and bubbly; cook and stir 1 minute more.</li>
+<li>Slice pork and serve with apple mixture and thickened sauce.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>slow cooker</mark> <span class='meta'>“lightly coat a 5- to 6-quart slow cooker with nonstick cooking spray”</span>, stovetop, aluminum foil, cutting board, knife, mixing bowl, saucepan</div></div>
+<div class='card' id='q123-1388828'><div class='head'><span class='badge g0'>0</span><span class='title'>Asian Slow Cooker Pork With Vegetable &amp; Apple Noodles</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1388828</div><div><b>Ranking used:</b> run bm25_eval #5</div><div><b>Recipe source link:</b> <a href='http://food52.com/recipes/31452-asian-slow-cooker-pork-with-vegetable-apple-noodles' target='_blank' rel='noopener'>http://food52.com/recipes/31452-asian-slow-cooker-pork-with-vegetable-apple-n...</a></div></div><div class='judg'><b>Draft grade 0 — 10 soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork shoulder instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: mirin is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fish sauce is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sesame oil is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: vegetable &amp;amp; is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: zucchini is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: carrots is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: chives is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sesame seeds is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='variant'>pork shoulder<span class='tag'>pork chops</span></li>
+<li class='staple'>sweet onion</li>
+<li class='staple'>chicken stock</li>
+<li class='staple'>soy sauce</li>
+<li class='extra'>mirin</li>
+<li class='extra'>fish sauce</li>
+<li class='staple'>sugar</li>
+<li class='extra'>sesame oil</li>
+<li class='staple'>kosher salt</li>
+<li class='staple'>garlic</li>
+<li class='extra'>vegetable &amp;amp;</li>
+<li class='extra'>zucchini</li>
+<li class='extra'>carrots</li>
+<li class='query'>apples<span class='tag'>apples</span></li>
+<li class='staple'>salt</li>
+<li class='extra'>red pepper</li>
+<li class='extra'>chives</li>
+<li class='extra'>sesame seeds</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> Slow-Cooked Pork · 2 1/2 pounds pork shoulder · 1/2 large sweet onion, chopped · 3 1/2 cups chicken stock · 1/2 cup low-sodium soy sauce · 1/4 cup mirin · 1/4 cup fish sauce · 2 tablespoons sugar · 1 tablespoon sesame oil · 2 teaspoons kosher salt · 1 teaspoon garlic powder · 1 teaspoon Chinese five-spice · Vegetable &amp;amp; Apple Noodles · 3 large zucchini · 4 medium carrots · 2 large apples · 1 pinch salt · 1 pinch red pepper flakes (optional) · 2 tablespoons chopped chives (optional) · 2 tablespoons sesame seeds (optional)</div>
+<ol>
+<li>Place the pork and onions into a slow cooker. Pour in the chicken stock, soy sauce, mirin, and fish sauce. Add the sugar, sesame oil, salt, garlic, and five spice. Set the slow cooker on low and the timer to 8 hours. Carry on with your day.</li>
+<li>When the pork is almost done, make noodles out of the zucchini, carrots, and apples using a spiralizer, julienne peeler, or a mandoline slicer. I spiralized the zucchini and apples, and I used a julienne peeler for the carrots.</li>
+<li>Heat a large pan with the olive oil. When the pan is hot, cook the zucchini and carrots for 1 to 2 minutes ONLY. Any longer will cause the zucchini noodles to get too soggy. Season with a tiny pinch of salt, and remove from heat. I immediately plated all the noodles together (including the apples) because I didn&#x27;t want the zucchini to continue cooking in the hot pan.</li>
+<li>When the pork is ready, take the pieces of pork out of the slow cooker. Using a fork, shred the pork. Plate the pork on top of the noodles and garnish with chives, sesame seeds, and red pepper flakes.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>slow cooker</mark> <span class='meta'>“place the pork and onions into a slow cooker”</span>, stovetop, cutting board, grater, knife, saucepan, vegetable peeler</div></div>
+<div class='card' id='q123-1847595'><div class='head'><span class='badge g0'>0</span><span class='title'>Pork Roast with Apples, Cider, and Cream</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1847595</div><div><b>Ranking used:</b> run bm25_eval #7</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/food/views/pork-roast-with-apples-cider-and-cream-380244' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/food/views/pork-roast-with-apples-cider-and...</a></div></div><div class='judg'><b>Draft grade 0 — nine soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: apples is not in the ingredient list</li>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork loin roast instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: vegetable is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: wild mushrooms is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: apple juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: white wine is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: heavy whipping cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: pippin is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: walnuts is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>vegetable</li>
+<li class='variant'>pork loin roast<span class='tag'>pork chops</span></li>
+<li class='staple'>yellow onion</li>
+<li class='extra'>wild mushrooms</li>
+<li class='extra'>apple juice</li>
+<li class='extra'>white wine</li>
+<li class='extra'>heavy whipping cream</li>
+<li class='extra'>pippin</li>
+<li class='extra'>walnuts</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 tablespoons vegetable or grape seed oil · 2 1/2-pound pork loin roast, trimmed of fat · 1 yellow onion, chopped · 1 ounce assorted fresh wild mushrooms, stemmed, thoroughly cleaned · 1 cup apple juice or apple cider · 1/2 cup Chardonnay or other white wine · 1 cup heavy whipping cream · 1 pippin or other tart, firm fleshed apple, sliced · 1 cup walnuts</div>
+<ol>
+<li>Place a large saute pan over medium-high heat and add the oil.</li>
+<li>Add the pork and cook, turning, for about 15 minutes, until evenly browned on all sides.</li>
+<li>Transfer the meat to the slow cooker.</li>
+<li>Add the onion to the pan and saute in the oil for about 7 minutes, until it just begins to brown.</li>
+<li>Add the mushrooms and saute for 5 minutes, until tender.</li>
+<li>Add the apple juice and wine and cook for 10 minutes, until reduced in half, scraping any bits from the bottom of the pan.</li>
+<li>Pour the sauce and vegetables over the roast.</li>
+<li>Cover and cook on low for about 6 hours, until the meat is very tender and has reached an internal temperature of at least 165F.</li>
+<li>Remove the roast from the slow cooker and set aside on a plate.</li>
+<li>Add the cream and apple to the juices in the slow cooker and stir well.</li>
+<li>Return the meat to the slow cooker and continue cooking on high for 30 minutes.</li>
+<li>Preheat the oven to 350F.</li>
+<li>Spread the walnuts on a baking sheet and toast, stirring occasionally, for 7 to 10 minutes, until evenly browned.</li>
+<li>Remove from the oven and allow to cool.</li>
+<li>When cool enough to handle, coarsely chop the walnuts.</li>
+<li>Remove the pork from the slow cooker and cut into serving slices.</li>
+<li>Arrange the pork on plates and spoon on the sauce and apples.</li>
+<li>Garnish each serving with the walnuts and serve at once.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, <mark>slow cooker</mark> <span class='meta'>“transfer the meat to the slow cooker”</span>, stovetop, baking sheet, cutting board, knife, skillet, spoon</div></div>
+<div class='card' id='q123-1224518'><div class='head'><span class='badge g0'>0</span><span class='title'>Slow Cooked Honey-Dijon Pork Roast</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1224518</div><div><b>Ranking used:</b> run bm25_eval #8</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/slow-cooked-honey-dijon-pork-roast-162762' target='_blank' rel='noopener'>http://www.food.com/recipe/slow-cooked-honey-dijon-pork-roast-162762</a></div></div><div class='judg'><b>Draft grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork loin roast instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: coriander seed is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>onion</li>
+<li class='query'>apples<span class='tag'>apples</span></li>
+<li class='staple'>honey</li>
+<li class='staple'>mustard</li>
+<li class='extra'>coriander seed</li>
+<li class='staple'>salt</li>
+<li class='variant'>pork loin roast<span class='tag'>pork chops</span></li>
+<li class='staple'>cornstarch</li>
+<li class='staple'>water</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/2 cup chopped onion · 2 apples, peeled, sliced · 1 tablespoon honey · 1 tablespoon Dijon mustard · 1/2 teaspoon coriander seed, crushed · 1/4 teaspoon salt · 2 - 2 1/2 lbs rolled boneless pork loin roast · 1 tablespoon cornstarch · 2 tablespoons water</div>
+<ol>
+<li>In 4 to 6-quart slow cooker, combine onion and apples.</li>
+<li>In small bowl, combine honey, mustard, coriander and salt; mix well. Spread on all sides of pork roast. Place pork over onion and apples.</li>
+<li>Cover; cook on Low setting 7 to 8 hours.</li>
+<li>Remove pork from slow cooker; place on serving platter. Cover with foil.</li>
+<li>In small saucepan, blend cornstarch and water until smooth. Add apple mixture and juices from slow cooker; mix well. Cook over medium heat until mixture boils, stirring occasionally. Cut pork into slices.</li>
+<li>Serve pork with sauce.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, <mark>slow cooker</mark> <span class='meta'>“in 4 to 6-quart slow cooker, combine onion and apples”</span>, stovetop, aluminum foil, baking dish, cutting board, knife, mixing bowl, saucepan</div></div>
+<div class='card' id='q123-1501509'><div class='head'><span class='badge g0'>0</span><span class='title'>Apple Butter Pork With White Beans</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1501509</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.tasteofhome.com/recipes/apple-butter-pork-with-white-beans/' target='_blank' rel='noopener'>http://www.tasteofhome.com/recipes/apple-butter-pork-with-white-beans/</a></div></div><div class='judg'><b>Draft grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: apples is not in the ingredient list</li>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork loin instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: baby carrots is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: apple butter is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: beans is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>baby carrots</li>
+<li class='staple'>onion</li>
+<li class='staple'>olive oil</li>
+<li class='variant'>pork loin<span class='tag'>pork chops</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>pepper</li>
+<li class='extra'>apple butter</li>
+<li class='staple'>apple cider vinegar</li>
+<li class='staple'>mustard</li>
+<li class='staple'>garlic</li>
+<li class='extra'>beans</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 12 ounces fresh baby carrots, roughly chopped · 1 small onion, chopped · 1 tablespoon olive oil · 1 boneless pork loin roast (3 pounds) · 1-1/2 teaspoons salt, divided · 1/2 teaspoon pepper, divided · 1 cup apple butter · 2 tablespoons apple cider vinegar · 1 tablespoon Dijon mustard · 3 garlic cloves, minced · 2 cans (15 ounces each ) great northern beans, rinsed and drained</div>
+<ol>
+<li>Place carrots and onion in a 6-qt. slow cooker. Sprinkle roast with 1 teaspoon salt and 1/4 teaspoon pepper. In a large skillet, heat oil over medium-high heat; brown roast on all sides. Transfer to slow cooker.</li>
+<li>In a small bowl, combine apple butter, vinegar, mustard, garlic, remaining salt and pepper; pour over pork and vegetables. Cook, covered, on low until vegetables are tender and a thermometer inserted into pork reads 145°, 3-1/2 to 4-1/2 hours.</li>
+<li>Remove roast from slow cooker; tent with foil. Add beans to slow cooker; cook, covered, on high until heated through, about 30 minutes. Serve sliced pork with bean mixture.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, <mark>slow cooker</mark> <span class='meta'>“place carrots and onion in a 6-qt slow cooker”</span>, stovetop, aluminum foil, baking dish, mixing bowl, skillet, thermometer</div></div>
+<div class='card' id='q123-931173'><div class='head'><span class='badge g0'>0</span><span class='title'>Slow Cooker Apple Cider Braised Pork</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 931173</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.allrecipes.com/recipe/230568/slow-cooker-apple-cider-braised-pork/' target='_blank' rel='noopener'>http://www.allrecipes.com/recipe/230568/slow-cooker-apple-cider-braised-pork/</a></div></div><div class='judg'><b>Draft grade 0 — six soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: apples is not in the ingredient list</li>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: pork shoulder roast instead of pork chops</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: shallots is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: celery is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: apple cider is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: fresh herbs is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='variant'>pork shoulder roast<span class='tag'>pork chops</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>vegetable oil</li>
+<li class='extra'>shallots</li>
+<li class='extra'>celery</li>
+<li class='staple'>apple cider vinegar</li>
+<li class='extra'>apple cider</li>
+<li class='staple'>garlic</li>
+<li class='staple'>bay leaf</li>
+<li class='staple'>mustard</li>
+<li class='staple'>cayenne pepper</li>
+<li class='staple'>cold butter</li>
+<li class='extra'>fresh herbs</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 (4 pound) boneless pork shoulder roast · salt and freshly ground black pepper to taste · 1 tablespoon vegetable oil · 2 shallots, sliced · 1 rib celery, chopped · 1/2 cup apple cider vinegar · 2 1/2 cups apple cider · 4 cloves garlic, peeled · 1 bay leaf · 1 1/2 teaspoons Dijon mustard · 1 pinch cayenne pepper, or more to taste · 2 tablespoons cold butter, cut into small pieces · 1 tablespoon chopped fresh herbs (Italian parsley, sage, or thyme)</div>
+<ol>
+<li>Season pork with salt and black pepper. Heat oil in a large skillet over high heat. Sear pork on all sides in the hot oil until browned, about 3 minutes per side. Transfer pork to the slow cooker.</li>
+<li>Reduce stovetop temperature to medium; cook and stir shallots and celery in the skillet until they begin to soften, 3 to 4 minutes. Pour in apple cider vinegar and cook, scraping up any browned bits, until liquid is nearly evaporated, 4 to 5 minutes.</li>
+<li>Pour shallot mixture over pork shoulder in the slow cooker. Add apple cider, garlic cloves, and bay leaf. Cover, set slow cooker to Low, and cook until fork-tender but not falling apart, about 6 hours. Turn pork over every 1 to 2 hours. Remove pork roast to a plate and cover loosely with foil.</li>
+<li>Pour remaining liquid from the slow cooker through a fine mesh strainer into a large saucepan; place over high heat. Discard bay leaf and other solids. Bring sauce mixture to a boil, decrease heat and cook, skimming fat from the top, until reduced to 1/4 of the original volume, about 10 minutes.</li>
+<li>Remove sauce from heat and stir in Dijon mustard and cayenne pepper. Slowly whisk in cold butter until incorporated. Sprinkle in fresh herbs and season with salt and black pepper to taste.</li>
+<li>Cut pork into 1/4-thick slices and serve with sauce poured over the top.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> oven, <mark>slow cooker</mark> <span class='meta'>“transfer pork to the slow cooker”</span>, stovetop, aluminum foil, baking dish, cutting board, knife, mixing bowl, saucepan, skillet, strainer, whisk</div></div>
+<h2 id='q124'>Q124 · Ingredients and equipment (required)</h2><div class='qhead'><div><b>Query:</b> salmon, lemon, grill</div><div><b>Narrative:</b> The user wants grilled salmon with lemon; an outdoor grill or a grill pan both count. Recipes written for the oven do not count.</div><div><b>Ingredients:</b> salmon, lemon</div><div><b>Equipment:</b> must use grill</div></div>
+<div class='card' id='q124-1271626'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Lemon-Rosemary Salmon With Creamy Horseradish-Scallion Sauce &amp; Grilled Peaches </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1271626</div><div><b>Ranking used:</b> run bm25_eval #6</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/grilled-lemon-rosemary-salmon-with-creamy-horseradish-scallion-sauce-grilled-peaches-50138677' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/grilled-lemon-rosemary-salmon-...</a></div></div><div class='judg'><b>Draft grade 0 — nine soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: center is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: dill is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary sprigs is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: time is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: peaches is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sour cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: horseradish is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: scallion is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>salmon<span class='tag'>salmon</span></li>
+<li class='extra'>center</li>
+<li class='extra'>rosemary</li>
+<li class='extra'>dill</li>
+<li class='staple'>clove garlic</li>
+<li class='query'>lemon zest<span class='tag'>lemon</span></li>
+<li class='staple'>sugar</li>
+<li class='staple'>kosher salt</li>
+<li class='staple'>black pepper</li>
+<li class='staple'>olive oil</li>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='extra'>rosemary sprigs</li>
+<li class='extra'>time</li>
+<li class='extra'>peaches</li>
+<li class='extra'>sour cream</li>
+<li class='extra'>horseradish</li>
+<li class='extra'>scallion</li>
+<li class='query'>lemon juice<span class='tag'>lemon</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> For the salmon rub: · 2 center cut wild salmon fillets, skin intact and pin bones removed · 1 tbls fresh rosemary, minced · 1 tsp dried dill · 1 large clove garlic, minced · 1 1/2 tbls lemon zest · 1 tsp sugar · 1 tsp kosher salt · 1 tsp black pepper · olive oil · juice from 1 lemon · 4 fresh rosemary sprigs · 8 fresh time sprigs · 2 peaches, pitted and halved, and sprinkled with a pinch of salt and sugar. · For the sauce: · 1/2 cup sour cream · 1 1/2 tbls horseradish · 1 scallion, finely chopped · 1 tsp lemon juice · a pinch of sugar · kosher salt and white pepper to taste</div>
+<ol>
+<li>For the Salmon:</li>
+<li></li>
+<li>In a small bowl, combine the rosemary, dill, garlic, zest, sugar, salt, pepper, and just enough olive oil to bring the mixture all together.</li>
+<li></li>
+<li>Place the salmon, skin-side down, on an oiled piece of foil. Sprinkle lemon juice onto the foil. Rub the rosemary mixture into the fillets. Allow the fish to marinate, at room temperature, for 30 minutes while the grill heats and the sauce is made.</li>
+<li></li>
+<li>For the sauce:</li>
+<li></li>
+<li>Combine sour cream, horseradish, scallion, lemon juice, sugar, salt and pepper, and set aside.</li>
+<li></li>
+<li>Cook the salmon:</li>
+<li></li>
+<li>Place the foil-wrapped woodchips in the BBQ.</li>
+<li></li>
+<li>Place the foil with salmon on a pre-heated, medium heat, gas or charcoal grill. Place the rosemary and thyme sprigs around the salmon. Close the lid and grill until cooked through, 10-15 minutes, depending on the thickness of the fillets. Remove the salmon, and while the fish is resting for 5 minutes, grill the peaches until charred on each side.</li>
+<li></li>
+<li>Plate the salmon and serve with the creamy sauce and peeled, sliced grilled peaches.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“allow the fish to marinate, at room temperature, for 30 minutes while the grill heats and the sauce ”</span>, oven, aluminum foil, grater, mixing bowl</div></div>
+<div class='card' id='q124-2203122'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Salmon with Mustard &amp; Herbs</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2203122</div><div><b>Ranking used:</b> run bm25_eval #8</div><div><b>Recipe source link:</b> <a href='http://recipeland.com/recipe/v/grilled-salmon-mustard-amp-herb-48846' target='_blank' rel='noopener'>http://recipeland.com/recipe/v/grilled-salmon-mustard-amp-herb-48846</a></div></div><div class='judg'><b>Draft grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: salmon is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: herbs sprigs is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: center is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>lemons<span class='tag'>lemon</span></li>
+<li class='extra'>herbs sprigs</li>
+<li class='staple'>clove garlic</li>
+<li class='staple'>salt</li>
+<li class='staple'>mustard</li>
+<li class='extra'>center</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 each lemons thinly sliced, plus 1 lemon cut into wedges for garnish · 30 each mixed herbs sprigs, mixed, plus 2 tablespoons chopped, divided · 1 clove garlic · 1/4 teaspoon salt · 1 tablespoon dijon mustard · 1 pound salmon center-cut, skinned</div>
+<ol>
+<li>Preheat grill to medium-high.</li>
+<li>Lay two 9-inch pieces of heavy-duty foil on top of each other and place on a rimless baking sheet.</li>
+<li>Arrange lemon slices in two layers in the center of the foil.</li>
+<li>Spread herb sprigs over the lemons.</li>
+<li>With the side of a chefs knife, mash garlic with salt to form a paste.</li>
+<li>Transfer to a small dish and stir in mustard and the remaining 2 tablespoons chopped herbs.</li>
+<li>Spread the mixture over both sides of the salmon.</li>
+<li>Place the salmon on the herb sprigs.</li>
+<li>Slide the foil and salmon off the baking sheet onto the grill without disturbing the salmon-lemon stack.</li>
+<li>Cover the grill; cook until the salmon is opaque in the center, 18 to 24 minutes.</li>
+<li>Wearing oven mitts, carefully transfer foil and salmon back onto the baking sheet.</li>
+<li>Cut the salmon into 4 portions and serve with lemon wedges (discard herb sprigs and lemon slices).</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“preheat grill to medium-high”</span>, aluminum foil, baking sheet, cutting board, knife</div></div>
+<div class='card' id='q124-1024924'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Salmon And New Potatoes With Lemon-Garlic Sauce</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1024924</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/grilled-salmon-and-new-potatoes-with-lemon-garlic-sauce-525353' target='_blank' rel='noopener'>http://www.food.com/recipe/grilled-salmon-and-new-potatoes-with-lemon-garlic-...</a></div></div><div class='judg'><b>Draft grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red potatoes is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: basil is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>red potatoes</li>
+<li class='staple'>red onion</li>
+<li class='staple'>salt</li>
+<li class='staple'>olive oil</li>
+<li class='staple'>mayonnaise</li>
+<li class='staple'>garlic</li>
+<li class='query'>lemon peel<span class='tag'>lemon</span></li>
+<li class='query'>lemon juice<span class='tag'>lemon</span></li>
+<li class='query'>salmon<span class='tag'>salmon</span></li>
+<li class='extra'>basil</li>
+<li class='query'>lemon slice<span class='tag'>lemon</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 1/2 lbs small red potatoes, cut into wedges · 1 small red onion, cut into small wedges · salt &amp; fresh ground pepper · 2 tablespoons olive oil, divided · 3/4 cup mayonnaise · 3 garlic cloves, minced · 1 teaspoon grated lemon peel (yellow only no white pith) · 2 tablespoons fresh lemon juice · 2 lbs fresh wild alaskan salmon fillets, with skin · 2 tablespoons fresh snipped basil · lemon slice</div>
+<ol>
+<li>Lightly grease grill rack. Preheat grill to medium-high heat. Fold a 36-by-18-inch piece of heavy-duty foil in half to make an 18-inch square. Lightly coat foil with cooking spray.</li>
+<li>Place potatoes and onion in center of foil. Sprinkle with salt and black pepper; drizzle with 1 tbsp oil. Bring up opposite sides of foil and seal with a double fold. Fold remaining edges together to completely enclose vegetables, leaving a space for steam to build.</li>
+<li>Place packet over medium heat. Grill 35 to 40 minutes or until potatoes are tender.</li>
+<li>Meanwhile, for lemon-garlic sauce, add mayonnaise, garlic, lemon peel and lemon juice to blender or food processor. Cover; blend or process until smooth. Cover and chill until serving time.</li>
+<li>Rinse salmon; pat dry. Cut fillets into eight (4-oz each) pieces.</li>
+<li>Brush salmon with remaining oil. Sprinkle with basil; season with salt and black pepper.</li>
+<li>After potatoes have grilled for 25 minutes, place fillets, skin-side-down, on grill. Top with lemon slices.</li>
+<li>Grill 8 to 12 minutes or until fish just flakes when tested with a fork. Do not turn fish during grilling.</li>
+<li>Serve salmon with potatoes and lemon-garlic sauce.</li>
+<li>*NOTE: Reserve 4 pieces of salmon for future use. Remove skin from salmon; break up salmon into large chunks. Place in a container. Cover and store in refrigerator up to 3 days.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> blender, <mark>grill</mark> <span class='meta'>“lightly grease grill rack”</span>, refrigerator, stovetop, aluminum foil, cutting board, knife, pastry brush · optional: food processor</div></div>
+<div class='card' id='q124-1328320'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Salmon With Preserved Lemon And Green Olives </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1328320</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/grilled-salmon-with-preserved-lemon-and-green-olives-50066999' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/grilled-salmon-with-preserved-...</a></div></div><div class='judg'><b>Draft grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: salmon is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: shallot is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parsley is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: center is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: green olives is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='extra'>shallot</li>
+<li class='extra'>parsley</li>
+<li class='staple'>extra-virgin olive oil</li>
+<li class='query'>lemon juice<span class='tag'>lemon</span></li>
+<li class='extra'>center</li>
+<li class='staple'>salt</li>
+<li class='extra'>green olives</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/4 preserved lemon, pulp discarded and peel minced (see Note) · 1 small shallot, minced · 1/4 cup chopped parsley · 3 tablespoons extra-virgin olive oil · 3 tablespoons fresh lemon juice · One 2-pound, center-cut salmon fillet with skin · Salt and freshly ground white pepper · 8 large green olives, such as Cerignola, halved and pitted</div>
+<ol>
+<li>Light a grill or heat a grill pan. In a bowl, mix the preserved lemon with the shallot, parsley and 1 tablespoon each of the oil and lemon juice. Using a knife, make 1-inch-deep slits in the salmon skin, 1 inch apart. Rub the preserved lemon mixture into the slits. Rub the remaining 2 tablespoons of oil all over the salmon, then drizzle the fish with the remaining 2 tablespoons of lemon juice; season with salt and white pepper.</li>
+<li>Grill the salmon, skin side down, over moderate heat until the skin is lightly charred and crisp, 5 minutes. Turn the salmon and grill until just cooked through, 3 to 4 minutes longer. Transfer the fish to a platter, skin side up. Scatter the olives over the fish. Cut the salmon crosswise into 6 pieces and serve.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“light a grill or heat a grill pan”</span>, stovetop, cutting board, knife, mixing bowl</div></div>
+<h2 id='q126'>Q126 · Ingredients and equipment (required)</h2><div class='qhead'><div><b>Query:</b> eggs, cheddar cheese, microwave</div><div><b>Narrative:</b> The user only has a microwave at work and wants an egg dish with cheddar. The recipe must use the microwave.</div><div><b>Ingredients:</b> eggs, cheddar cheese</div><div><b>Equipment:</b> must use microwave</div></div>
+<div class='card' id='q126-1097436'><div class='head'><span class='badge g0'>0</span><span class='title'>Cottage Cheese And Egg Muffins With Cheddar</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1097436</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/cottage-cheese-and-egg-muffins-with-cheddar-329609' target='_blank' rel='noopener'>http://www.food.com/recipe/cottage-cheese-and-egg-muffins-with-cheddar-329609</a></div></div><div class='judg'><b>Draft grade 0 — six soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Different form of a query ingredient</b> <span class='sev'>(soft)</span>: egg substitute instead of eggs</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cottage cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parmesan cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: whole wheat flour is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: flax seed is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: green onions is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>cottage cheese</li>
+<li class='extra'>parmesan cheese</li>
+<li class='extra'>whole wheat flour</li>
+<li class='extra'>flax seed</li>
+<li class='staple'>baking powder</li>
+<li class='staple'>salt</li>
+<li class='variant'>egg substitute<span class='tag'>eggs</span></li>
+<li class='staple'>water</li>
+<li class='query'>cheddar cheese<span class='tag'>cheddar cheese</span></li>
+<li class='extra'>green onions</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2/3 cup low fat cottage cheese · 1/4 cup grated parmesan cheese · 1/4 cup whole wheat flour · 2/3 cup flax seed meal · 1 teaspoon baking powder · 1/4 teaspoon salt · 1 cup egg substitute · 3 tablespoons water · 1/2 cup sharp cheddar cheese · 2 tablespoons sliced green onions</div>
+<ol>
+<li>Preheat oven to 400°F.</li>
+<li>In mixing bowl, combine cottage cheese, parmesan, flour, flaxseed meal, baking powder, salt, egg beaters, and water. Mix until well combined, then gently stir in ham, sharp cheddar, and green onions.</li>
+<li>Spray muffin cups with non-stick spray or olive oil, or spray foil muffin cups.</li>
+<li>Divide batter between six muffin cups.</li>
+<li>Bake muffins 25-30 minutes or until lightly browned on top and set. (If you&#x27;re going to be microwaving later, bake for 25 minutes; if eating immediately, bake for 30 minutes.).</li>
+<li>Muffins can be refrigerated and reheated in microwave. Be careful not to microwave too long or they will get tough.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>microwave</mark> <span class='meta'>“(if you&#x27;re going to be microwaving later, bake for 25 minutes; if eating immediately, bake for 30 mi”</span>, oven, refrigerator, aluminum foil, mixing bowl, muffin tin</div></div>
+<h2 id='q128'>Q128 · Ingredients and equipment (required)</h2><div class='qhead'><div><b>Query:</b> chickpeas, garlic, lemon, food processor</div><div><b>Narrative:</b> The user wants a dip or spread such as hummus from chickpeas, garlic and lemon. The recipe must use a food processor; recipes that offer a blender as an alternative count. Tahini counts as an extra.</div><div><b>Ingredients:</b> chickpeas, garlic, lemon</div><div><b>Equipment:</b> must use food processor</div></div>
+<div class='card' id='q128-1278533'><div class='head'><span class='badge g0'>0</span><span class='title'>Israeli Hummus </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1278533</div><div><b>Ranking used:</b> run bm25_eval #3</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/israeli-hummus-51344601' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/israeli-hummus-51344601</a></div></div><div class='judg'><b>Draft grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tahini is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: parsley is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: bread is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chickpeas<span class='tag'>chickpeas</span></li>
+<li class='staple'>baking soda</li>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='staple'>extra-virgin olive oil</li>
+<li class='staple'>ground cumin</li>
+<li class='extra'>tahini</li>
+<li class='query'>lemon juice<span class='tag'>lemon</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>paprika</li>
+<li class='extra'>parsley</li>
+<li class='extra'>bread</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1/2 pound dried chickpeas · 1 tablespoon baking soda · 7 large garlic cloves, unpeeled · 1/2 cup extra-virgin olive oil · 1/4 teaspoon ground cumin, plus more for garnish · 1/2 cup tahini, at room temperature (see Note) · 1/4 cup plus 1 tablespoon fresh lemon juice · Salt · Paprika, for garnish · 1/4 cup chopped parsley · Pita bread, for serving</div>
+<ol>
+<li>1. In a medium bowl, cover the dried chickpeas with 2 inches of water and stir in the baking soda. Refrigerate the chickpeas overnight. Drain the chickpeas and rinse them under cold water.</li>
+<li></li>
+<li>2. In a medium saucepan, cover the chickpeas with 2 inches of fresh water. Add the garlic cloves and bring to a boil. Simmer over moderately low heat until the chickpeas are tender, about 40 minutes. Drain, reserving 10 tablespoons of the cooking water and 2 tablespoons of the chickpeas. Rinse the chickpeas under cold water. Peel the garlic cloves.</li>
+<li></li>
+<li>3. In a food processor, puree the chickpeas with 1/2 cup of the reserved cooking water, 1/4 cup of the olive oil and 6 of the garlic cloves. Add the cumin along with 1/4 cup each of the tahini and lemon juice and process until creamy. Season the hummus with salt and transfer to a</li>
+<li>serving bowl.</li>
+<li></li>
+<li>4. Wipe out the food processor. Add the remaining 1/4 cup of tahini, 1/4 cup of olive oil, 2 tablespoons of reserved cooking water, 1 tablespoon of lemon juice and garlic clove and puree.</li>
+<li></li>
+<li>5. Using a ladle, make an indent in the center of the hummus. Spoon in the tahini-lemon mixture. Sprinkle the hummus with the cumin and paprika. Garnish with the reserved whole chickpeas and the parsley, and serve with pita bread.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>food processor</mark> <span class='meta'>“in a food processor, puree the chickpeas with 1/2 cup of the reserved cooking water, 1/4 cup of the ”</span>, refrigerator, stovetop, colander, ladle, mixing bowl, saucepan, spoon</div></div>
+<div class='card' id='q128-2117284'><div class='head'><span class='badge g0'>0</span><span class='title'>Moe&#x27;s Mama&#x27;s Hummus Recipe CookxOn</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2117284</div><div><b>Ranking used:</b> run bm25_eval #7</div><div><b>Recipe source link:</b> <a href='http://www.chowhound.com/recipes/moes-mamas-hummus-29496' target='_blank' rel='noopener'>http://www.chowhound.com/recipes/moes-mamas-hummus-29496</a></div></div><div class='judg'><b>Draft grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: chickpeas is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tahini is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>tahini</li>
+<li class='query'>lemon juice<span class='tag'>lemon</span></li>
+<li class='query'>garlic<span class='tag'>garlic</span></li>
+<li class='staple'>salt</li>
+<li class='staple'>olive oil</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 Can of Chick Peas · 1/3 Cup Tahini · 1/2 Cup Lemon Juice · 2 Tsp Crushed Garlic · 1/2 Tsp Sea Salt · 4 Tsb Olive Oil</div>
+<ol>
+<li>Drain chickpeas but save the juice back in the can.</li>
+<li>Do not rinse the chickpeas, set aside.</li>
+<li>In the food processor (not the blender!)</li>
+<li>combine the tahini and the lemon juice, blend until smooth and frothy.</li>
+<li>This is the key to getting the hummus creamy.</li>
+<li>Combine these 2 ingredients and essentially cream the tahini, or it just wont blend perfectly</li>
+<li>Add the garlic and salt and blend again.</li>
+<li>Now add in the chickpeas a very small handful at a time and blend until smooth.</li>
+<li>Scrap down the sides of the food processor and push the chickpeas down to the bottom frequently.</li>
+<li>Once youve got all chickpeas blended in, add the olive oil and turn on the blender and just leave it for a few minutes, add chickpea juice until right consistency.</li>
+<li>Let marinate in the fridge to bring out the garlic flavor.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> blender, <mark>food processor</mark> <span class='meta'>“in the food processor (not the blender!) combine the tahini and the lemon juice, blend until smooth ”</span>, refrigerator, colander, mixing bowl</div></div>
+<h2 id='q129'>Q129 · Ingredients and equipment (excluded)</h2><div class='qhead'><div><b>Query:</b> chicken breast, broccoli, no oven</div><div><b>Narrative:</b> The user has no working oven and wants a dinner from chicken breast and broccoli. Stovetop, microwave and slow cooker are fine.</div><div><b>Ingredients:</b> chicken breast, broccoli</div><div><b>Equipment:</b> must not use oven</div></div>
+<div class='card' id='q129-2147892'><div class='head'><span class='badge g0'>0</span><span class='title'>Stuffed Chicken Cutlet</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2147892</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/stuffed-chicken-cutlet-278971' target='_blank' rel='noopener'>http://www.food.com/recipe/stuffed-chicken-cutlet-278971</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: bread crumbs is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Excluded equipment used</b> <span class='sev'>(hard)</span>: uses the oven: “place it in the oven and 350, no higher for half an hour”</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check chicken breast: chicken (cut unspecified)</div>
+<ul class='ings'>
+<li class='query'>chicken<span class='tag'>chicken breast</span></li>
+<li class='extra'>cream cheese</li>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+<li class='extra'>bread crumbs</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 boneless skinless chicken breast (about 1/2 lb) · 2 tablespoons cream cheese (can add more or less depending on your taste) · 2 tablespoons chopped broccoli (can add more or less depending on your taste) · 2 tablespoons seasoned bread crumbs (whatever your favourite breading is, I enjoy a three cheese blend)</div>
+<ol>
+<li>tenderise the chicken breast so that it is flattened.</li>
+<li>add cream cheese to the centre of the chicken breast.</li>
+<li>place broccoli in a bowl and microwave for 1 minute.</li>
+<li>then place the broccoli on top of the cream cheese.</li>
+<li>take one side of the chicken breast and place it/pull it on to the other side of the chicken breast.</li>
+<li>press the ends of the chicken breast together so that the filling doesn&#x27;t come out.</li>
+<li>place the breading on a plate.</li>
+<li>place the chicken breast on the breading and cover one side of the chicken breast with breading and then flip and cover the other side.</li>
+<li>place the chicken breast on a greased baking sheet.</li>
+<li>place it in the oven and 350, no higher for half an hour.</li>
+<li>enjoy!</li>
+</ol>
+<div class='eq'><b>Equipment:</b> microwave, <mark>oven</mark> <span class='meta'>“place it in the oven and 350, no higher for half an hour”</span>, baking sheet, mixing bowl</div></div>
+<div class='card' id='q129-1291195'><div class='head'><span class='badge g0'>0</span><span class='title'>Kathy&#x27;S Chicken Devin </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1291195</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/kathys-chicken-devin-1236593' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/kathys-chicken-devin-1236593</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream of chicken soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: mayonaise is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon juice is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: curry is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: bread is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cheddar cheese is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Excluded equipment used</b> <span class='sev'>(hard)</span>: uses the oven: “preheat oven to 350 degrees”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='extra'>cream of chicken soup</li>
+<li class='extra'>mayonaise</li>
+<li class='extra'>lemon juice</li>
+<li class='extra'>curry</li>
+<li class='extra'>bread</li>
+<li class='extra'>cheddar cheese</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 3 Broccoli Crowns (Cut) · 4 Large Chicken Breasts · 2 Cans Cream of Chicken Soup · 1 Cup Mayonaise · 1 tsp lemon juice · 1/2 tsp Curry Powder · 10 Slices of Bread (Cubed) · 1 1/2 lb Grated Cheddar Cheese</div>
+<ol>
+<li>In a large frying pan, saute the chicken breasts until thouroughly cooked. Allow the breasts to cool and then cut into 1/2&quot; cubes. Cut up the broccoli crowns. Place the broccoli in a 9&quot;x12&quot; baking pan greased with butter. Layer the chicken breasts on top of the broccoli. Preheat oven to 350 degrees. In a mixing bowl, mix the cream of chicken soup, mayonaise, lemon juice, and curry powder then spread over the layered chicken and broccoli. In a large frying pan, saute the bread cubes in butter until brown and crisp. Layer the bread cubes on top of the dish, then layer the grated cheeze on top of the bread cubes. Bake at 350 degrees for 45 min or until heated throughout.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> <mark>oven</mark> <span class='meta'>“preheat oven to 350 degrees”</span>, stovetop, baking dish, cutting board, knife, mixing bowl, skillet</div></div>
+<h2 id='q131'>Q131 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> eggs, cheddar cheese, 5 minutes, microwave</div><div><b>Narrative:</b> The user wants a microwave egg dish with cheddar, ready within 5 minutes. The recipe must use the microwave.</div><div><b>Ingredients:</b> eggs, cheddar cheese</div><div><b>Time:</b> within 5 min; over 6.25 min is too long</div><div><b>Equipment:</b> must use microwave</div></div>
+<div class='card' id='q131-257998'><div class='head'><span class='badge g0'>0</span><span class='title'>Broccoli Souffle</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 257998</div><div><b>Ranking used:</b> run bm25_eval #8</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=667673' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=667673</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: broccoli is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cheddar cheese soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: curry powder is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 14-15 min; the limit is 5 min and anything over 6.25 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “cook broccoli with onion and drain well.”</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>broccoli</li>
+<li class='extra'>cheddar cheese soup</li>
+<li class='staple'>onion</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='staple'>mayonnaise</li>
+<li class='extra'>curry powder</li>
+<li class='query'>cheddar cheese<span class='tag'>cheddar cheese</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 20 oz. chopped broccoli (frozen) · 1 can Cheddar cheese soup · 1 medium onion, chopped · 2 eggs, beaten · 1 c. mayonnaise · 2 Tbsp. curry powder · 1 c. shredded Cheddar cheese</div>
+<ol>
+<li>Cook broccoli with onion and drain well.</li>
+<li>Place in baking dish.</li>
+<li>In small bowl, mix the soup, mayonnaise, eggs and curry and stir into broccoli mix.</li>
+<li>Microwave on Medium for 7 to 8 minutes, covered.</li>
+<li>Top with shredded cheese and microwave 2 minutes.</li>
+<li>Let set for 5 minutes.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>7-8 min</mark> <span class='meta'>“7 to 8 minutes”</span>, <mark>2 min</mark> <span class='meta'>“2 minutes”</span>, <mark>5 min</mark> <span class='meta'>“5 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “cook broccoli with onion and drain well.”</div>
+<div class='eq'><b>Equipment:</b> <mark>microwave</mark> <span class='meta'>“microwave on medium for 7 to 8 minutes, covered”</span>, baking dish, colander, mixing bowl</div></div>
+<h2 id='q132'>Q132 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> salmon, lemon, 30 minutes, grill</div><div><b>Narrative:</b> The user wants grilled salmon with lemon, ready within 30 minutes including any marinating. An outdoor grill or a grill pan both count.</div><div><b>Ingredients:</b> salmon, lemon</div><div><b>Time:</b> within 30 min; over 37.5 min is too long</div><div><b>Equipment:</b> must use grill</div></div>
+<div class='card' id='q132-1271626'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Lemon-Rosemary Salmon With Creamy Horseradish-Scallion Sauce &amp; Grilled Peaches </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1271626</div><div><b>Ranking used:</b> run bm25_eval #2</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/grilled-lemon-rosemary-salmon-with-creamy-horseradish-scallion-sauce-grilled-peaches-50138677' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/grilled-lemon-rosemary-salmon-...</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: center is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: dill is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: rosemary sprigs is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: time is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: peaches is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sour cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: horseradish is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: scallion is neither a query ingredient nor a pantry staple</li>
+<li class='hard'><b>Time far over the limit</b> <span class='sev'>(hard)</span>: stated durations add up to 45-50 min; the limit is 30 min and anything over 37.5 min is too long</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “cook the salmon:”; “place the foil with salmon on a pre-heated, medium heat, gas or charcoal grill.”; “plate the salmon and serve with the creamy sauce and peeled, sliced grilled peaches.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>salmon<span class='tag'>salmon</span></li>
+<li class='extra'>center</li>
+<li class='extra'>rosemary</li>
+<li class='extra'>dill</li>
+<li class='staple'>clove garlic</li>
+<li class='query'>lemon zest<span class='tag'>lemon</span></li>
+<li class='staple'>sugar</li>
+<li class='staple'>kosher salt</li>
+<li class='staple'>black pepper</li>
+<li class='staple'>olive oil</li>
+<li class='query'>lemon<span class='tag'>lemon</span></li>
+<li class='extra'>rosemary sprigs</li>
+<li class='extra'>time</li>
+<li class='extra'>peaches</li>
+<li class='extra'>sour cream</li>
+<li class='extra'>horseradish</li>
+<li class='extra'>scallion</li>
+<li class='query'>lemon juice<span class='tag'>lemon</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> For the salmon rub: · 2 center cut wild salmon fillets, skin intact and pin bones removed · 1 tbls fresh rosemary, minced · 1 tsp dried dill · 1 large clove garlic, minced · 1 1/2 tbls lemon zest · 1 tsp sugar · 1 tsp kosher salt · 1 tsp black pepper · olive oil · juice from 1 lemon · 4 fresh rosemary sprigs · 8 fresh time sprigs · 2 peaches, pitted and halved, and sprinkled with a pinch of salt and sugar. · For the sauce: · 1/2 cup sour cream · 1 1/2 tbls horseradish · 1 scallion, finely chopped · 1 tsp lemon juice · a pinch of sugar · kosher salt and white pepper to taste</div>
+<ol>
+<li>For the Salmon:</li>
+<li></li>
+<li>In a small bowl, combine the rosemary, dill, garlic, zest, sugar, salt, pepper, and just enough olive oil to bring the mixture all together.</li>
+<li></li>
+<li>Place the salmon, skin-side down, on an oiled piece of foil. Sprinkle lemon juice onto the foil. Rub the rosemary mixture into the fillets. Allow the fish to marinate, at room temperature, for 30 minutes while the grill heats and the sauce is made.</li>
+<li></li>
+<li>For the sauce:</li>
+<li></li>
+<li>Combine sour cream, horseradish, scallion, lemon juice, sugar, salt and pepper, and set aside.</li>
+<li></li>
+<li>Cook the salmon:</li>
+<li></li>
+<li>Place the foil-wrapped woodchips in the BBQ.</li>
+<li></li>
+<li>Place the foil with salmon on a pre-heated, medium heat, gas or charcoal grill. Place the rosemary and thyme sprigs around the salmon. Close the lid and grill until cooked through, 10-15 minutes, depending on the thickness of the fillets. Remove the salmon, and while the fish is resting for 5 minutes, grill the peaches until charred on each side.</li>
+<li></li>
+<li>Plate the salmon and serve with the creamy sauce and peeled, sliced grilled peaches.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>30 min</mark> <span class='meta'>“30 minutes”</span>, <mark>10-15 min</mark> <span class='meta'>“10-15 minutes”</span>, <mark>5 min</mark> <span class='meta'>“5 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “cook the salmon:”; grill — “place the foil with salmon on a pre-heated, medium heat, gas or charcoal grill.”; grill — “plate the salmon and serve with the creamy sauce and peeled, sliced grilled peaches.”</div>
+<div class='eq'><b>Equipment:</b> <mark>grill</mark> <span class='meta'>“allow the fish to marinate, at room temperature, for 30 minutes while the grill heats and the sauce ”</span>, oven, aluminum foil, grater, mixing bowl</div></div>
+<h2 id='q134'>Q134 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> chicken breast, broccoli, rice, 30 minutes, no oven</div><div><b>Narrative:</b> The user wants a stir-fry or skillet dinner from chicken breast, broccoli and uncooked rice, ready within 30 minutes including cooking the rice, without the oven.</div><div><b>Ingredients:</b> chicken breast, broccoli, rice</div><div><b>Time:</b> within 30 min; over 37.5 min is too long</div><div><b>Equipment:</b> must not use oven</div></div>
+<div class='card' id='q134-101380'><div class='head'><span class='badge g0'>0</span><span class='title'>Chicken Broccoli Casserole</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 101380</div><div><b>Ranking used:</b> run bm25_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=263200' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=263200</a></div></div><div class='judg'><b>Draft grade 0 — hard violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: celery is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream of chicken soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sharp cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “place cooked rice on bottom of buttered baking dish, layer of cooked chicken breast and ce”; “then cover with soup mix and cover with cooked, chopped broccoli.”</li>
+<li class='hard'><b>Excluded equipment used</b> <span class='sev'>(hard)</span>: uses the oven: “bake 30 minutes in a 350° oven”</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>margarine</li>
+<li class='staple'>onions</li>
+<li class='extra'>celery</li>
+<li class='query'>rice<span class='tag'>rice</span></li>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='extra'>cream of chicken soup</li>
+<li class='query'>frozen broccoli<span class='tag'>broccoli</span></li>
+<li class='extra'>sharp cheese</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 4 Tbsp. margarine · 1 c. chopped onions · 1 c. chopped celery · 2 c. cooked rice · 4 or 5 chicken breasts, cooked and boned · 10 1/2 oz. can cream of chicken soup, mixed with 1 c. milk · 10 oz. frozen broccoli, cooked and chopped · 8 oz. sharp cheese, grated</div>
+<ol>
+<li>Melt butter.</li>
+<li>Saute onions and celery.</li>
+<li>Place cooked rice on bottom of buttered baking dish, layer of cooked chicken breast and celery and onions.</li>
+<li>Then cover with soup mix and cover with cooked, chopped broccoli.</li>
+<li>Top with cheese.</li>
+<li>Bake 30 minutes in a 350° oven.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>30 min</mark> <span class='meta'>“30 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “place cooked rice on bottom of buttered baking dish, layer of cooked chicken breast and celery and onions.”; cook — “then cover with soup mix and cover with cooked, chopped broccoli.”</div>
+<div class='eq'><b>Equipment:</b> <mark>oven</mark> <span class='meta'>“bake 30 minutes in a 350° oven”</span>, stovetop, baking dish, skillet</div></div>
+<h2 id='q135'>Q135 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> apples, oats, 10 minutes, microwave</div><div><b>Narrative:</b> The user wants a quick breakfast from apples and oats made in the microwave, ready within 10 minutes.</div><div><b>Ingredients:</b> apples, oats</div><div><b>Time:</b> within 10 min; over 12.5 min is too long</div><div><b>Equipment:</b> must use microwave</div></div>
+<div class='card' id='q135-837768'><div class='head'><span class='badge g1'>1</span><span class='title'>Microwaved Apple Crisp</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 837768</div><div><b>Ranking used:</b> run bm25_eval #6</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=729423' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=729423</a></div></div><div class='judg'><b>Draft grade 1 — one soft violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Time over the limit</b> <span class='sev'>(soft)</span>: stated durations add up to 9-12 min, over the 10 min limit but within 25%</li>
+</ul>
+<div class='notes'><b>Notes:</b> Borderline: graded on the upper end of 9-12 min</div>
+<ul class='ings'>
+<li class='query'>peeled apples<span class='tag'>apples</span></li>
+<li class='staple'>brown sugar</li>
+<li class='staple'>flour</li>
+<li class='query'>cooking oats<span class='tag'>oats</span></li>
+<li class='staple'>butter</li>
+<li class='staple'>cinnamon</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 6 c. sliced, peeled apples · 3/4 c. brown sugar · 1/2 c. flour · 1/3 c. brown sugar · 1/3 c. quick cooking oats · 1/4 c. butter or margarine · 1 tsp. cinnamon</div>
+<ol>
+<li>Place apples and 3/4 cup sugar in an 8-inch square dish.</li>
+<li>With pastry blender, mix flour, 1/3 cup brown sugar, oats, butter and cinnamon until crumbly.</li>
+<li>Sprinkle over top of apples.</li>
+<li>Microwave at High power (10) for 9 to 12 minutes before serving.</li>
+<li>Serves 6 to 8.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>9-12 min</mark> <span class='meta'>“9 to 12 minutes”</span></div>
+<div class='eq'><b>Equipment:</b> <mark>microwave</mark> <span class='meta'>“microwave at high power (10) for 9 to 12 minutes before serving”</span>, baking dish, mixing bowl, pastry blender</div></div>
+<h2 id='q140'>Q140 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> bananas, yogurt, 5 minutes, blender</div><div><b>Narrative:</b> The user wants a smoothie from bananas and yogurt, ready within 5 minutes. The recipe must use a blender; milk and ice are pantry staples.</div><div><b>Ingredients:</b> bananas, yogurt</div><div><b>Time:</b> within 5 min; over 6.25 min is too long</div><div><b>Equipment:</b> must use blender</div></div>
+<div class='card' id='q140-1317884'><div class='head'><span class='badge g1'>1</span><span class='title'>Banana, Yogurt &amp; Peanut Butter Shake </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1317884</div><div><b>Ranking used:</b> run bm25_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/banana-yogurt-peanut-butter-shake-50058472' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/banana-yogurt-peanut-butter-sh...</a></div></div><div class='judg'><b>Draft grade 1 — one soft violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: peanut butter is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>cold milk</li>
+<li class='query'>banana<span class='tag'>bananas</span></li>
+<li class='query'>vanilla yogurt<span class='tag'>yogurt</span></li>
+<li class='extra'>peanut butter</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 6 ounces of cold milk · 1 medium-to-large banana (the riper the better) · 1/2 cup vanilla yogurt · 1 heaping tablespoon of peanut butter</div>
+<ol>
+<li>Pour 6 oz. of cold milk in blender.</li>
+<li>Break up a banana into the blender in 1&quot; chunks.</li>
+<li>Add 1/2 cup of vanilla yogurt.</li>
+<li>Add 1 heaping tablespoon of peanut butter.</li>
+<li>Blend one full minute.</li>
+<li>Pour in a large glass. Rinse out your blender ASAP!</li>
+</ol>
+<div class='time'><b>Stated durations:</b> none</div>
+<div class='eq'><b>Equipment:</b> <mark>blender</mark> <span class='meta'>“pour 6 oz of cold milk in blender”</span></div></div>
+</main></body></html>

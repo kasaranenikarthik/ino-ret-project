@@ -11,7 +11,10 @@ Rebuilt by `src/report_stats.py` from the sections saved in `stats/sections/` (a
 - Oven / stovetop / grill / slow cooker: 46.6% / 46.8% / 3.9% / 1.8%
 - Distinct canonical ingredients: 159,762
 - Ingredient mentions that are staples: 48.5%
+- Recipes with malformed ingredient data: 44,062 (2.0%)
 - Judged recipes (pilot): 205: 63 grade 2, 40 grade 1, 102 grade 0
+- Judged recipes (eval): 568: 187 grade 2, 108 grade 1, 273 grade 0
+- Evaluation, bm25_eval: nDCG@10 0.101, P@10 0.14 (grade 1+) / 0.05 (grade 2), 100% judged, 28 queries
 
 ## Corpus
 
@@ -374,6 +377,28 @@ A long tail: a few ingredients appear everywhere, most appear in a handful of re
 *File: `ingredient_rank_frequency.csv`*
 
 
+## Data quality (ingredient lists)
+
+### Malformed ingredient data
+
+Ingredient judgments use the ingredient names only, so problems in the full lines affect display, not grades; recipes with no usable names cannot be graded.
+
+| Check | What it means | Recipes | Share |
+|---|---|---|---|
+| section_header | a line is a section header such as 'Topping:' | 27,941 | 1.3% |
+| unbalanced_paren | an ingredient line has unbalanced parentheses | 5,599 | 0.3% |
+| long_after_parse | a line is still over 160 chars after parsing (grader may misread it) | 5,329 | 0.2% |
+| no_letters | a line has no letters (quantity or punctuation only) | 3,630 | 0.2% |
+| html_artifacts | HTML entities or escape sequences in the text | 3,097 | 0.1% |
+| ner_sparse | ingredient-name list has under half as many items as ingredient lines | 2,194 | 0.1% |
+| rejoined | lines were re-joined because RecipeNLG split them inside (...) | 827 | 0.0% |
+| no_names | no usable ingredient names (these recipes cannot be graded) | 719 | 0.0% |
+| packed_line | one line holds several ingredients (split by the grader) | 289 | 0.0% |
+| any check | recipes with at least one problem | 44,062 | 2.0% |
+
+*File: `data_quality.csv`*
+
+
 ## Relevance judgments (pilot)
 
 ### Judged recipes per query
@@ -415,38 +440,115 @@ A long tail: a few ingredients appear everywhere, most appear in a handful of re
 *File: `judgments_by_source_pilot.csv`*
 
 
+## Relevance judgments (eval)
+
+### Judged recipes per query
+
+| Query | Query text | Judged | Grade 2 | Grade 1 | Grade 0 | Duplicates (same grade) |
+|---|---|---|---|---|---|---|
+| 101 | mushrooms, spinach, eggs | 17 | 7 | 4 | 6 | 0 |
+| 103 | chicken thighs, potatoes, carrots | 19 | 7 | 5 | 7 | 0 |
+| 104 | sausage, potatoes, green beans | 13 | 7 | 4 | 2 | 0 |
+| 106 | bacon, potatoes, eggs, cheddar cheese | 19 | 8 | 6 | 5 | 1 |
+| 107 | sweet potato, black beans | 20 | 3 | 7 | 10 | 0 |
+| 108 | pork chops, apples | 20 | 7 | 4 | 9 | 0 |
+| 110 | zucchini, carrots, eggs | 19 | 7 | 3 | 9 | 0 |
+| 111 | eggs, bacon, cheddar cheese, 15 minutes | 20 | 7 | 3 | 10 | 0 |
+| 112 | shrimp, garlic, 15 minutes | 22 | 7 | 3 | 12 | 0 |
+| 114 | chicken breast, rice, 30 minutes | 20 | 7 | 3 | 10 | 0 |
+| 115 | mushrooms, green onions, eggs, 10 minutes | 21 | 6 | 4 | 11 | 0 |
+| 116 | sausage, potatoes, 30 minutes | 21 | 7 | 3 | 11 | 0 |
+| 117 | yogurt, bananas, 10 minutes | 21 | 7 | 5 | 9 | 0 |
+| 120 | chicken thighs, potatoes, carrots, 60 minutes | 21 | 7 | 3 | 11 | 0 |
+| 121 | chicken thighs, potatoes, carrots, slow cooker | 20 | 5 | 5 | 10 | 0 |
+| 123 | pork chops, apples, slow cooker | 28 | 5 | 6 | 17 | 1 |
+| 124 | salmon, lemon, grill | 24 | 7 | 3 | 14 | 0 |
+| 126 | eggs, cheddar cheese, microwave | 19 | 7 | 3 | 9 | 1 |
+| 128 | chickpeas, garlic, lemon, food processor | 20 | 7 | 3 | 10 | 0 |
+| 129 | chicken breast, broccoli, no oven | 22 | 7 | 3 | 12 | 0 |
+| 130 | potatoes, bacon, cheddar cheese, no stovetop | 20 | 7 | 3 | 10 | 4 |
+| 131 | eggs, cheddar cheese, 5 minutes, microwave | 21 | 6 | 4 | 11 | 1 |
+| 132 | salmon, lemon, 30 minutes, grill | 21 | 7 | 3 | 11 | 2 |
+| 133 | potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | 20 | 7 | 3 | 10 | 4 |
+| 134 | chicken breast, broccoli, rice, 30 minutes, no oven | 21 | 7 | 3 | 11 | 0 |
+| 135 | apples, oats, 10 minutes, microwave | 18 | 7 | 4 | 7 | 0 |
+| 139 | sausage, potatoes, 45 minutes, oven | 20 | 7 | 3 | 10 | 0 |
+| 140 | bananas, yogurt, 5 minutes, blender | 21 | 7 | 5 | 9 | 0 |
+| all |  | 568 | 187 | 108 | 273 | 14 |
+
+*File: `judgments_eval.csv`*
+
+### Judging rounds
+
+| Sheet | Judged | Grade 2 | Grade 1 | Grade 0 |
+|---|---|---|---|---|
+| eval_pool.csv | 533 | 187 | 106 | 240 |
+| eval_topup.csv | 35 | 0 | 2 | 33 |
+
+*File: `judging_rounds_eval.csv`*
+
+### Grades by the ranking that found the recipe
+
+| Found by | Judged | Grade 2 | Grade 1 | Grade 0 |
+|---|---|---|---|---|
+| rubric ranking only | 253 | 172 | 81 | 0 |
+| BM25 (pool) only | 253 | 1 | 12 | 240 |
+| rubric ranking and BM25 (pool) | 27 | 14 | 13 | 0 |
+| added from bm25_eval | 35 | 0 | 2 | 33 |
+
+*File: `judgments_by_source_eval.csv`*
+
+
 ## Evaluation
 
-Judgments: `qrels/pilot_qrels.txt`, `qrels/pilot_topup_qrels.txt`. Unjudged recipes count as grade 0.
+Judgments: `qrels/eval_qrels.txt`, `qrels/eval_topup_qrels.txt`. Unjudged recipes count as grade 0.
 
 | Run | Queries | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 |
 |---|---|---|---|---|---|
-| bm25_pilot | 10 | 0.138 | 0.16 | 0.06 | 100% |
+| bm25_eval | 28 | 0.101 | 0.14 | 0.05 | 100% |
 
 ### By query type
 
 | Run | Query type | Queries | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) |
 |---|---|---|---|---|---|
-| bm25_pilot | Ingredients only | 2 | 0.228 | 0.30 | 0.05 |
-| bm25_pilot | Ingredients and time | 3 | 0.040 | 0.03 | 0.03 |
-| bm25_pilot | Ingredients and equipment | 3 | 0.269 | 0.30 | 0.13 |
-| bm25_pilot | Ingredients, time and equipment | 2 | 0.000 | 0.00 | 0.00 |
+| bm25_eval | Ingredients only | 7 | 0.274 | 0.39 | 0.16 |
+| bm25_eval | Ingredients and time | 7 | 0.028 | 0.04 | 0.01 |
+| bm25_eval | Ingredients and equipment | 7 | 0.071 | 0.07 | 0.04 |
+| bm25_eval | Ingredients, time and equipment | 7 | 0.029 | 0.07 | 0.00 |
 
-### bm25_pilot: per query
+### bm25_eval: per query
 
 | Query | Type | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 |
 |---|---|---|---|---|---|
-| 1. chickpeas, canned tomatoes, spinach | Ingredients only | 0.000 | 0.00 | 0.00 | 100% |
-| 2. ground beef, potatoes, cheddar cheese, green beans | Ingredients only | 0.456 | 0.60 | 0.10 | 100% |
-| 3. eggs, spinach, feta, 20 minutes | Ingredients and time | 0.121 | 0.10 | 0.10 | 100% |
-| 4. chicken thighs, rice, broccoli, 40 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 5. salmon, lemon, 20 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 6. chicken breast, salsa, black beans, corn, slow cooker | Ingredients and equipment (required) | 0.279 | 0.40 | 0.10 | 100% |
-| 7. oats, bananas, peanut butter, no oven | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% |
-| 8. zucchini, parmesan, grill | Ingredients and equipment (required) | 0.527 | 0.50 | 0.30 | 100% |
-| 9. leftover rice, eggs, green onions, 20 minutes, no oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| 10. shrimp, garlic, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| **Mean** | | **0.138** | **0.16** | **0.06** | 100% |
+| 101. mushrooms, spinach, eggs | Ingredients only | 0.335 | 0.50 | 0.10 | 100% |
+| 103. chicken thighs, potatoes, carrots | Ingredients only | 0.166 | 0.30 | 0.10 | 100% |
+| 104. sausage, potatoes, green beans | Ingredients only | 0.612 | 0.80 | 0.40 | 100% |
+| 106. bacon, potatoes, eggs, cheddar cheese | Ingredients only | 0.416 | 0.50 | 0.30 | 100% |
+| 107. sweet potato, black beans | Ingredients only | 0.116 | 0.10 | 0.10 | 100% |
+| 108. pork chops, apples | Ingredients only | 0.148 | 0.20 | 0.10 | 100% |
+| 110. zucchini, carrots, eggs | Ingredients only | 0.127 | 0.30 | 0.00 | 100% |
+| 111. eggs, bacon, cheddar cheese, 15 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
+| 112. shrimp, garlic, 15 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
+| 114. chicken breast, rice, 30 minutes | Ingredients and time | 0.074 | 0.10 | 0.10 | 100% |
+| 115. mushrooms, green onions, eggs, 10 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
+| 116. sausage, potatoes, 30 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
+| 117. yogurt, bananas, 10 minutes | Ingredients and time | 0.121 | 0.20 | 0.00 | 100% |
+| 120. chicken thighs, potatoes, carrots, 60 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
+| 121. chicken thighs, potatoes, carrots, slow cooker | Ingredients and equipment (required) | 0.052 | 0.10 | 0.00 | 100% |
+| 123. pork chops, apples, slow cooker | Ingredients and equipment (required) | 0.000 | 0.00 | 0.00 | 100% |
+| 124. salmon, lemon, grill | Ingredients and equipment (required) | 0.081 | 0.10 | 0.10 | 100% |
+| 126. eggs, cheddar cheese, microwave | Ingredients and equipment (required) | 0.314 | 0.20 | 0.20 | 100% |
+| 128. chickpeas, garlic, lemon, food processor | Ingredients and equipment (required) | 0.053 | 0.10 | 0.00 | 100% |
+| 129. chicken breast, broccoli, no oven | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% |
+| 130. potatoes, bacon, cheddar cheese, no stovetop | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% |
+| 131. eggs, cheddar cheese, 5 minutes, microwave | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
+| 132. salmon, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
+| 133. potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
+| 134. chicken breast, broccoli, rice, 30 minutes, no oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
+| 135. apples, oats, 10 minutes, microwave | Ingredients, time and equipment | 0.123 | 0.30 | 0.00 | 100% |
+| 139. sausage, potatoes, 45 minutes, oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
+| 140. bananas, yogurt, 5 minutes, blender | Ingredients, time and equipment | 0.080 | 0.20 | 0.00 | 100% |
+| **Mean** | | **0.101** | **0.14** | **0.05** | 100% |
 
 
 ## Where these numbers come from
@@ -456,4 +558,6 @@ Judgments: `qrels/pilot_qrels.txt`, `qrels/pilot_topup_qrels.txt`. Unjudged reci
 | corpus | 2026-12-01 | `data/chunks/` |
 | fields | 2026-12-01 | `data/fields/` |
 | ingredients | 2026-12-01 | `data/fields/` |
-| judgments | 2026-12-01 | `pools/annote.csv, pools/pilot_topup.csv` |
+| quality | 2026-12-03 | `results/audit_flags.csv` |
+| judgments_pilot | 2026-12-03 | `pools/annote.csv, pools/pilot_topup.csv` |
+| judgments_eval | 2026-12-03 | `pools/eval_pool.csv, pools/eval_topup.csv` |

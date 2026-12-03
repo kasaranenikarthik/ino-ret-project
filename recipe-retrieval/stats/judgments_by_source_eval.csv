@@ -1,0 +1,5 @@
+Found by,Judged,Grade 2,Grade 1,Grade 0
+rubric ranking only,253,172,81,0
+BM25 (pool) only,253,1,12,240
+rubric ranking and BM25 (pool),27,14,13,0
+added from bm25_eval,35,0,2,33

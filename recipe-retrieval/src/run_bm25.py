@@ -19,7 +19,6 @@ BM25 also put in its top 10 (from the judging sheet's `runs` column).
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import os
 import re
@@ -61,12 +60,12 @@ def write_run(path: str, results: dict, tag: str) -> None:
 
 def pilot_top10(sheet: str) -> dict:
     """{qid: set of recipe ids} that the pilot's streaming BM25 put in its top 10 (with duplicates)."""
+    from pool_annote import read_sheet          # tolerates spreadsheet title lines and separators
     out = {}
-    with open(sheet, newline="", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            if re.search(r"bm25#\d+", r.get("runs", "")):
-                ids = {r["doc_id"]} | {x for x in re.split(r"[\s,;]+", r.get("duplicate_ids", "")) if x}
-                out.setdefault(r["qid"], set()).update(ids)
+    for r in read_sheet(sheet):
+        if re.search(r"bm25#\d+", r.get("runs", "")):
+            ids = {r["doc_id"]} | {x for x in re.split(r"[\s,;]+", r.get("duplicate_ids", "")) if x}
+            out.setdefault(r["qid"], set()).update(ids)
     return out
 
 

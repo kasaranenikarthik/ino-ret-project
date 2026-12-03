@@ -1,0 +1,7 @@
+{
+  "generated": "2026-12-03",
+  "input": "results/audit_flags.csv",
+  "key": {
+    "Recipes with malformed ingredient data": "44,062 (2.0%)"
+  }
+}

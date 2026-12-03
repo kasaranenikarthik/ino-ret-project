@@ -36,22 +36,17 @@ data/                    RecipeNLG CSV and Parquet chunks - not committed (see b
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Guidelines finalized after judging the ten pilot queries | Done: rubric, closed staples list, equipment vocabulary and time rules in `pool_annote.py`; guidelines in `guidelines/pilot_guidelines.md`; 205 pilot recipes judged: 184 in the pool (`pools/annote.csv`, `qrels/pilot_qrels.txt`) plus 21 from the indexed BM25's top 10 (`pools/pilot_topup.csv`, `qrels/pilot_topup_qrels.txt`) |
-| 2 | 24 to 32 evaluation queries with narratives | 28 queries (7 per type) frozen, recorded in `queries/eval_revisions.md`; pool built (533 recipes, `pools/eval_pool.csv` / `.html`); next: judging |
+| 2 | 24 to 32 evaluation queries with narratives | Done: 28 queries (7 per type), recorded in `queries/eval_revisions.md`; 533 pooled recipes judged (`pools/eval_pool.csv`, `qrels/eval_qrels.txt`): 187 grade 2, 106 grade 1, 240 grade 0 |
 | 3–4 | Offline processing: canonical ingredient sets, stated time and equipment fields for all recipes, in Parquet | Done: `build_fields.py` (131 s for all recipes) writes `data/fields/` and `results/fields_summary.json` |
-| 5 | BM25 index over all recipes; TREC run file (top 100) per evaluation query | Index built (46 s, 1.65 GB, 171,509 terms); pilot run `runs/bm25_pilot.txt` (median 368 ms per query), top 10 fully judged: nDCG@10 0.138, P@10 0.16 (grade 1+) and 0.06 (grade 2); evaluation-query run once those exist |
+| 5 | BM25 index over all recipes; TREC run file (top 100) per evaluation query | Done: index built (46 s, 1.65 GB, 171,509 terms); runs `runs/bm25_pilot.txt` and `runs/bm25_eval.txt`, both with fully judged top 10s (pilot: nDCG@10 0.138, P@10 0.16 and 0.06) |
 | 6 | Evaluation script: nDCG@10 and P@10 (grade ≥ 1 and grade 2) | Done: `evaluate.py`, reproduces the pilot BM25 result exactly |
 | 7 | GitHub repository | This repository, kept up to date |
 | 8 | Final report | Not started; tables and charts collect in `stats/` |
 
-**Next:** judge the evaluation pool (check each card in `pools/eval_pool.html`, fill `final_grade` in
-`pools/eval_pool.csv`), then:
+**Next:** the first official evaluation (BM25 on the 28 evaluation queries) and the evaluation
+judgment statistics:
 
 ```bash
-python src/pool_annote.py qrels --sheet pools/eval_pool.csv --out qrels/eval_qrels.txt
-python src/run_bm25.py --queries queries/eval_queries.json --out runs/bm25_eval.txt
-python src/pool_annote.py topup --set eval --data data/chunks/ --runs runs/bm25_eval.txt --judged qrels/eval_qrels.txt
-# judge pools/eval_topup.csv, then:
-python src/pool_annote.py qrels --sheet pools/eval_topup.csv --out qrels/eval_topup_qrels.txt
 python src/evaluate.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt --runs runs/bm25_eval.txt --queries queries/eval_queries.json
 python src/report_stats.py --sections judgments --pool pools/eval_pool.csv pools/eval_topup.csv --pool-label eval --charts
 ```
@@ -60,6 +55,19 @@ python src/report_stats.py --sections judgments --pool pools/eval_pool.csv pools
 
 Most recent first.
 
+- **Evaluation top-up judged.** The indexed BM25's top 10 for the 28 evaluation queries added 35
+  recipes not in the pool (20 queries; 8 needed none; Q123 alone added 8), so 88% of its top-10
+  slots were already judged, against 79% on the pilot. Draft grades accepted: 33 grade 0, 2 grade 1.
+  Evaluation judgments now total 582 recipe ids (`qrels/eval_qrels.txt` plus
+  `qrels/eval_topup_qrels.txt`).
+- **Evaluation pool judged.** 533 recipes: 187 grade 2, 106 grade 1, 240 grade 0. Draft grades
+  agreed with the final grades on 528 of 533 (99%); the five changes all came from ingredient
+  names that are not ingredients ("packet", "regular", "skinless" standing for skinless chicken
+  thighs) and "bacon bits" counting as bacon. Annotator notes flagged ten more such names that
+  did not change a grade. Found and fixed: the lemon rule counted lemon thyme and lemon balm as
+  lemons (two judged evaluation recipes affected, both grade 0 either way; no pilot recipe).
+  Sheets exported from Numbers (with a title line above the header) are now read directly by
+  `qrels`, `report_stats.py` and `run_bm25.py`.
 - **Evaluation pool built** (321 s): 533 recipes for 28 queries; every query met its quota in the
   rubric's top 10. Draft grades: 186 grade 2, 103 grade 1, 244 grade 0, with BM25's picks again
   mostly grade 0. `report_stats.py` now saves judgments per label, so evaluation judgments no

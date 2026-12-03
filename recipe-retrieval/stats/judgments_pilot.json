@@ -1,0 +1,7 @@
+{
+  "generated": "2026-12-03",
+  "input": "pools/annote.csv, pools/pilot_topup.csv",
+  "key": {
+    "Judged recipes (pilot)": "205: 63 grade 2, 40 grade 1, 102 grade 0"
+  }
+}
