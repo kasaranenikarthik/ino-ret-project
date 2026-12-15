@@ -1,0 +1,29 @@
+qid,query,strategy,est_pass_rate,candidates_examined,results,removed_time,removed_missing_appliance,removed_excluded_appliance,removed_no_fields,latency_ms
+101,"mushrooms, spinach, eggs",rank-first (top 100),,100,100,0,0,0,0,369
+103,"chicken thighs, potatoes, carrots",rank-first (top 100),,100,100,0,0,0,0,231
+104,"sausage, potatoes, green beans",rank-first (top 100),,100,100,0,0,0,0,227
+106,"bacon, potatoes, eggs, cheddar cheese",rank-first (top 100),,100,100,0,0,0,0,307
+107,"sweet potato, black beans",rank-first (top 100),,100,100,0,0,0,0,215
+108,"pork chops, apples",rank-first (top 100),,100,100,0,0,0,0,256
+110,"zucchini, carrots, eggs",rank-first (top 100),,100,100,0,0,0,0,235
+111,"eggs, bacon, cheddar cheese, 15 minutes",rank-first (top 100),,100,19,81,0,0,0,429
+112,"shrimp, garlic, 15 minutes",rank-first (top 100),,100,13,87,0,0,0,334
+114,"chicken breast, rice, 30 minutes",rank-first (top 100),,100,31,69,0,0,0,343
+115,"mushrooms, green onions, eggs, 10 minutes",rank-first (top 100),,100,9,91,0,0,0,450
+116,"sausage, potatoes, 30 minutes",rank-first (top 100),,100,29,71,0,0,0,314
+117,"yogurt, bananas, 10 minutes",rank-first (top 100),,100,34,66,0,0,0,313
+120,"chicken thighs, potatoes, carrots, 60 minutes",rank-first (top 100),,100,59,41,0,0,0,321
+121,"chicken thighs, potatoes, carrots, slow cooker",rank-first (top 100),,100,100,0,0,0,0,218
+123,"pork chops, apples, slow cooker",rank-first (top 100),,100,100,0,0,0,0,258
+124,"salmon, lemon, grill",rank-first (top 100),,100,100,0,0,0,0,210
+126,"eggs, cheddar cheese, microwave",rank-first (top 100),,100,100,0,0,0,0,275
+128,"chickpeas, garlic, lemon, food processor",rank-first (top 100),,100,100,0,0,0,0,242
+129,"chicken breast, broccoli, no oven",rank-first (top 100),,100,1,0,0,99,0,249
+130,"potatoes, bacon, cheddar cheese, no stovetop",rank-first (top 100),,100,13,0,0,87,0,240
+131,"eggs, cheddar cheese, 5 minutes, microwave",rank-first (top 100),,100,8,92,0,0,0,427
+132,"salmon, lemon, 30 minutes, grill",rank-first (top 100),,100,28,72,0,0,0,320
+133,"potatoes, bacon, cheddar cheese, 60 minutes, no stovetop",rank-first (top 100),,100,22,38,0,57,0,368
+134,"chicken breast, broccoli, rice, 30 minutes, no oven",rank-first (top 100),,100,4,50,0,95,0,471
+135,"apples, oats, 10 minutes, microwave",rank-first (top 100),,100,45,55,0,0,0,317
+139,"sausage, potatoes, 45 minutes, oven",rank-first (top 100),,100,43,53,6,0,0,330
+140,"bananas, yogurt, 5 minutes, blender",rank-first (top 100),,100,71,29,2,0,0,325

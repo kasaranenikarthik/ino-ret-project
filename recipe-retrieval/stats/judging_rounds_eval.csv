@@ -1,3 +1,6 @@
 Sheet,Judged,Grade 2,Grade 1,Grade 0
 eval_pool.csv,533,187,106,240
 eval_topup.csv,35,0,2,33
+eval_topup_filter.csv,95,0,7,88
+eval_topup_planner.csv,15,0,2,13
+eval_topup_ranked.csv,125,13,65,47

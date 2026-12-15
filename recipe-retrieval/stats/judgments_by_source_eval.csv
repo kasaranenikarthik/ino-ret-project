@@ -3,3 +3,6 @@ rubric ranking only,253,172,81,0
 BM25 (pool) only,253,1,12,240
 rubric ranking and BM25 (pool),27,14,13,0
 added from bm25_eval,35,0,2,33
+added from bm25_filter_eval,95,0,7,88
+added from planner_eval,15,0,2,13
+added from ranked_eval,125,13,65,47

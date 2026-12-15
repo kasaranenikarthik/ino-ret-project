@@ -11,10 +11,12 @@ Rebuilt by `src/report_stats.py` from the sections saved in `stats/sections/` (a
 - Oven / stovetop / grill / slow cooker: 46.6% / 46.8% / 3.9% / 1.8%
 - Distinct canonical ingredients: 159,762
 - Ingredient mentions that are staples: 48.5%
-- Recipes with malformed ingredient data: 44,062 (2.0%)
 - Judged recipes (pilot): 205: 63 grade 2, 40 grade 1, 102 grade 0
-- Judged recipes (eval): 568: 187 grade 2, 108 grade 1, 273 grade 0
-- Evaluation, bm25_eval: nDCG@10 0.101, P@10 0.14 (grade 1+) / 0.05 (grade 2), 100% judged, 28 queries
+- Judged recipes (eval): 803: 200 grade 2, 182 grade 1, 421 grade 0
+- Evaluation, bm25_eval: nDCG@10 0.097, P@10 0.14 (grade 1+) / 0.05 (grade 2), 100% judged, 28 queries, 60% of constrained top 10s break a constraint, 0 queries with fewer than 10 results
+- Evaluation, bm25_filter_eval: nDCG@10 0.147, P@10 0.20 (grade 1+) / 0.07 (grade 2), 100% judged, 28 queries, 0% of constrained top 10s break a constraint, 4 queries with fewer than 10 results
+- Evaluation, planner_eval: nDCG@10 0.157, P@10 0.21 (grade 1+) / 0.08 (grade 2), 100% judged, 28 queries, 0% of constrained top 10s break a constraint, 0 queries with fewer than 10 results
+- Evaluation, ranked_eval: nDCG@10 0.686, P@10 0.75 (grade 1+) / 0.35 (grade 2), 100% judged, 28 queries, 0% of constrained top 10s break a constraint, 0 queries with fewer than 10 results
 
 ## Corpus
 
@@ -377,28 +379,6 @@ A long tail: a few ingredients appear everywhere, most appear in a handful of re
 *File: `ingredient_rank_frequency.csv`*
 
 
-## Data quality (ingredient lists)
-
-### Malformed ingredient data
-
-Ingredient judgments use the ingredient names only, so problems in the full lines affect display, not grades; recipes with no usable names cannot be graded.
-
-| Check | What it means | Recipes | Share |
-|---|---|---|---|
-| section_header | a line is a section header such as 'Topping:' | 27,941 | 1.3% |
-| unbalanced_paren | an ingredient line has unbalanced parentheses | 5,599 | 0.3% |
-| long_after_parse | a line is still over 160 chars after parsing (grader may misread it) | 5,329 | 0.2% |
-| no_letters | a line has no letters (quantity or punctuation only) | 3,630 | 0.2% |
-| html_artifacts | HTML entities or escape sequences in the text | 3,097 | 0.1% |
-| ner_sparse | ingredient-name list has under half as many items as ingredient lines | 2,194 | 0.1% |
-| rejoined | lines were re-joined because RecipeNLG split them inside (...) | 827 | 0.0% |
-| no_names | no usable ingredient names (these recipes cannot be graded) | 719 | 0.0% |
-| packed_line | one line holds several ingredients (split by the grader) | 289 | 0.0% |
-| any check | recipes with at least one problem | 44,062 | 2.0% |
-
-*File: `data_quality.csv`*
-
-
 ## Relevance judgments (pilot)
 
 ### Judged recipes per query
@@ -446,35 +426,35 @@ Ingredient judgments use the ingredient names only, so problems in the full line
 
 | Query | Query text | Judged | Grade 2 | Grade 1 | Grade 0 | Duplicates (same grade) |
 |---|---|---|---|---|---|---|
-| 101 | mushrooms, spinach, eggs | 17 | 7 | 4 | 6 | 0 |
-| 103 | chicken thighs, potatoes, carrots | 19 | 7 | 5 | 7 | 0 |
-| 104 | sausage, potatoes, green beans | 13 | 7 | 4 | 2 | 0 |
-| 106 | bacon, potatoes, eggs, cheddar cheese | 19 | 8 | 6 | 5 | 1 |
-| 107 | sweet potato, black beans | 20 | 3 | 7 | 10 | 0 |
-| 108 | pork chops, apples | 20 | 7 | 4 | 9 | 0 |
-| 110 | zucchini, carrots, eggs | 19 | 7 | 3 | 9 | 0 |
-| 111 | eggs, bacon, cheddar cheese, 15 minutes | 20 | 7 | 3 | 10 | 0 |
-| 112 | shrimp, garlic, 15 minutes | 22 | 7 | 3 | 12 | 0 |
-| 114 | chicken breast, rice, 30 minutes | 20 | 7 | 3 | 10 | 0 |
-| 115 | mushrooms, green onions, eggs, 10 minutes | 21 | 6 | 4 | 11 | 0 |
-| 116 | sausage, potatoes, 30 minutes | 21 | 7 | 3 | 11 | 0 |
-| 117 | yogurt, bananas, 10 minutes | 21 | 7 | 5 | 9 | 0 |
-| 120 | chicken thighs, potatoes, carrots, 60 minutes | 21 | 7 | 3 | 11 | 0 |
-| 121 | chicken thighs, potatoes, carrots, slow cooker | 20 | 5 | 5 | 10 | 0 |
-| 123 | pork chops, apples, slow cooker | 28 | 5 | 6 | 17 | 1 |
-| 124 | salmon, lemon, grill | 24 | 7 | 3 | 14 | 0 |
-| 126 | eggs, cheddar cheese, microwave | 19 | 7 | 3 | 9 | 1 |
-| 128 | chickpeas, garlic, lemon, food processor | 20 | 7 | 3 | 10 | 0 |
-| 129 | chicken breast, broccoli, no oven | 22 | 7 | 3 | 12 | 0 |
-| 130 | potatoes, bacon, cheddar cheese, no stovetop | 20 | 7 | 3 | 10 | 4 |
-| 131 | eggs, cheddar cheese, 5 minutes, microwave | 21 | 6 | 4 | 11 | 1 |
-| 132 | salmon, lemon, 30 minutes, grill | 21 | 7 | 3 | 11 | 2 |
-| 133 | potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | 20 | 7 | 3 | 10 | 4 |
-| 134 | chicken breast, broccoli, rice, 30 minutes, no oven | 21 | 7 | 3 | 11 | 0 |
-| 135 | apples, oats, 10 minutes, microwave | 18 | 7 | 4 | 7 | 0 |
-| 139 | sausage, potatoes, 45 minutes, oven | 20 | 7 | 3 | 10 | 0 |
-| 140 | bananas, yogurt, 5 minutes, blender | 21 | 7 | 5 | 9 | 0 |
-| all |  | 568 | 187 | 108 | 273 | 14 |
+| 101 | mushrooms, spinach, eggs | 21 | 7 | 7 | 7 | 0 |
+| 103 | chicken thighs, potatoes, carrots | 25 | 7 | 11 | 7 | 0 |
+| 104 | sausage, potatoes, green beans | 16 | 10 | 4 | 2 | 0 |
+| 106 | bacon, potatoes, eggs, cheddar cheese | 22 | 11 | 6 | 5 | 1 |
+| 107 | sweet potato, black beans | 21 | 3 | 7 | 11 | 0 |
+| 108 | pork chops, apples | 24 | 9 | 6 | 9 | 0 |
+| 110 | zucchini, carrots, eggs | 25 | 7 | 9 | 9 | 0 |
+| 111 | eggs, bacon, cheddar cheese, 15 minutes | 35 | 7 | 11 | 17 | 0 |
+| 112 | shrimp, garlic, 15 minutes | 35 | 7 | 9 | 19 | 0 |
+| 114 | chicken breast, rice, 30 minutes | 35 | 7 | 6 | 22 | 0 |
+| 115 | mushrooms, green onions, eggs, 10 minutes | 36 | 6 | 4 | 26 | 0 |
+| 116 | sausage, potatoes, 30 minutes | 34 | 7 | 7 | 20 | 0 |
+| 117 | yogurt, bananas, 10 minutes | 26 | 7 | 6 | 13 | 0 |
+| 120 | chicken thighs, potatoes, carrots, 60 minutes | 31 | 7 | 6 | 18 | 1 |
+| 121 | chicken thighs, potatoes, carrots, slow cooker | 24 | 5 | 5 | 14 | 0 |
+| 123 | pork chops, apples, slow cooker | 33 | 5 | 6 | 22 | 1 |
+| 124 | salmon, lemon, grill | 29 | 9 | 5 | 15 | 0 |
+| 126 | eggs, cheddar cheese, microwave | 23 | 7 | 7 | 9 | 1 |
+| 128 | chickpeas, garlic, lemon, food processor | 23 | 7 | 6 | 10 | 0 |
+| 129 | chicken breast, broccoli, no oven | 30 | 7 | 6 | 17 | 0 |
+| 130 | potatoes, bacon, cheddar cheese, no stovetop | 32 | 7 | 5 | 20 | 4 |
+| 131 | eggs, cheddar cheese, 5 minutes, microwave | 37 | 6 | 7 | 24 | 1 |
+| 132 | salmon, lemon, 30 minutes, grill | 34 | 7 | 7 | 20 | 2 |
+| 133 | potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | 31 | 7 | 5 | 19 | 5 |
+| 134 | chicken breast, broccoli, rice, 30 minutes, no oven | 37 | 7 | 8 | 22 | 0 |
+| 135 | apples, oats, 10 minutes, microwave | 25 | 8 | 4 | 13 | 0 |
+| 139 | sausage, potatoes, 45 minutes, oven | 33 | 7 | 5 | 21 | 0 |
+| 140 | bananas, yogurt, 5 minutes, blender | 26 | 9 | 7 | 10 | 0 |
+| all |  | 803 | 200 | 182 | 421 | 16 |
 
 *File: `judgments_eval.csv`*
 
@@ -484,6 +464,9 @@ Ingredient judgments use the ingredient names only, so problems in the full line
 |---|---|---|---|---|
 | eval_pool.csv | 533 | 187 | 106 | 240 |
 | eval_topup.csv | 35 | 0 | 2 | 33 |
+| eval_topup_filter.csv | 95 | 0 | 7 | 88 |
+| eval_topup_planner.csv | 15 | 0 | 2 | 13 |
+| eval_topup_ranked.csv | 125 | 13 | 65 | 47 |
 
 *File: `judging_rounds_eval.csv`*
 
@@ -495,60 +478,180 @@ Ingredient judgments use the ingredient names only, so problems in the full line
 | BM25 (pool) only | 253 | 1 | 12 | 240 |
 | rubric ranking and BM25 (pool) | 27 | 14 | 13 | 0 |
 | added from bm25_eval | 35 | 0 | 2 | 33 |
+| added from bm25_filter_eval | 95 | 0 | 7 | 88 |
+| added from planner_eval | 15 | 0 | 2 | 13 |
+| added from ranked_eval | 125 | 13 | 65 | 47 |
 
 *File: `judgments_by_source_eval.csv`*
 
 
 ## Evaluation
 
-Judgments: `qrels/eval_qrels.txt`, `qrels/eval_topup_qrels.txt`. Unjudged recipes count as grade 0.
+Judgments: `qrels/eval_qrels.txt`, `qrels/eval_topup_qrels.txt`, `qrels/eval_topup_filter_qrels.txt`, `qrels/eval_topup_planner_qrels.txt`, `qrels/eval_topup_ranked_qrels.txt`. Unjudged recipes count as grade 0. Violations@10: share of the top 10 that breaks a hard time or equipment constraint of the query, checked on the stored fields with the grader's rules; averaged over queries that have such constraints.
 
-| Run | Queries | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 |
-|---|---|---|---|---|---|
-| bm25_eval | 28 | 0.101 | 0.14 | 0.05 | 100% |
+| Run | Queries | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 | Queries < 10 results | Violations@10 |
+|---|---|---|---|---|---|---|---|
+| bm25_eval | 28 | 0.097 | 0.14 | 0.05 | 100% | 0 | 60% |
+| bm25_filter_eval | 28 | 0.147 | 0.20 | 0.07 | 100% | 4 | 0% |
+| planner_eval | 28 | 0.157 | 0.21 | 0.08 | 100% | 0 | 0% |
+| ranked_eval | 28 | 0.686 | 0.75 | 0.35 | 100% | 0 | 0% |
 
 ### By query type
 
-| Run | Query type | Queries | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) |
-|---|---|---|---|---|---|
-| bm25_eval | Ingredients only | 7 | 0.274 | 0.39 | 0.16 |
-| bm25_eval | Ingredients and time | 7 | 0.028 | 0.04 | 0.01 |
-| bm25_eval | Ingredients and equipment | 7 | 0.071 | 0.07 | 0.04 |
-| bm25_eval | Ingredients, time and equipment | 7 | 0.029 | 0.07 | 0.00 |
+| Run | Query type | Queries | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Queries < 10 results | Violations@10 |
+|---|---|---|---|---|---|---|---|
+| bm25_eval | Ingredients only | 7 | 0.260 | 0.39 | 0.16 | 0 | - |
+| bm25_eval | Ingredients and time | 7 | 0.028 | 0.04 | 0.01 | 0 | 74% |
+| bm25_eval | Ingredients and equipment | 7 | 0.071 | 0.07 | 0.04 | 0 | 29% |
+| bm25_eval | Ingredients, time and equipment | 7 | 0.028 | 0.07 | 0.00 | 0 | 76% |
+| bm25_filter_eval | Ingredients only | 7 | 0.260 | 0.39 | 0.16 | 0 | - |
+| bm25_filter_eval | Ingredients and time | 7 | 0.131 | 0.14 | 0.06 | 1 | 0% |
+| bm25_filter_eval | Ingredients and equipment | 7 | 0.122 | 0.13 | 0.07 | 1 | 0% |
+| bm25_filter_eval | Ingredients, time and equipment | 7 | 0.077 | 0.13 | 0.01 | 2 | 0% |
+| planner_eval | Ingredients only | 7 | 0.260 | 0.39 | 0.16 | 0 | - |
+| planner_eval | Ingredients and time | 7 | 0.131 | 0.14 | 0.06 | 0 | 0% |
+| planner_eval | Ingredients and equipment | 7 | 0.150 | 0.19 | 0.07 | 0 | 0% |
+| planner_eval | Ingredients, time and equipment | 7 | 0.088 | 0.14 | 0.03 | 0 | 0% |
+| ranked_eval | Ingredients only | 7 | 0.851 | 0.97 | 0.51 | 0 | - |
+| ranked_eval | Ingredients and time | 7 | 0.582 | 0.64 | 0.19 | 0 | 0% |
+| ranked_eval | Ingredients and equipment | 7 | 0.677 | 0.73 | 0.33 | 0 | 0% |
+| ranked_eval | Ingredients, time and equipment | 7 | 0.634 | 0.67 | 0.36 | 0 | 0% |
 
 ### bm25_eval: per query
 
-| Query | Type | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 |
-|---|---|---|---|---|---|
-| 101. mushrooms, spinach, eggs | Ingredients only | 0.335 | 0.50 | 0.10 | 100% |
-| 103. chicken thighs, potatoes, carrots | Ingredients only | 0.166 | 0.30 | 0.10 | 100% |
-| 104. sausage, potatoes, green beans | Ingredients only | 0.612 | 0.80 | 0.40 | 100% |
-| 106. bacon, potatoes, eggs, cheddar cheese | Ingredients only | 0.416 | 0.50 | 0.30 | 100% |
-| 107. sweet potato, black beans | Ingredients only | 0.116 | 0.10 | 0.10 | 100% |
-| 108. pork chops, apples | Ingredients only | 0.148 | 0.20 | 0.10 | 100% |
-| 110. zucchini, carrots, eggs | Ingredients only | 0.127 | 0.30 | 0.00 | 100% |
-| 111. eggs, bacon, cheddar cheese, 15 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 112. shrimp, garlic, 15 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 114. chicken breast, rice, 30 minutes | Ingredients and time | 0.074 | 0.10 | 0.10 | 100% |
-| 115. mushrooms, green onions, eggs, 10 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 116. sausage, potatoes, 30 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 117. yogurt, bananas, 10 minutes | Ingredients and time | 0.121 | 0.20 | 0.00 | 100% |
-| 120. chicken thighs, potatoes, carrots, 60 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% |
-| 121. chicken thighs, potatoes, carrots, slow cooker | Ingredients and equipment (required) | 0.052 | 0.10 | 0.00 | 100% |
-| 123. pork chops, apples, slow cooker | Ingredients and equipment (required) | 0.000 | 0.00 | 0.00 | 100% |
-| 124. salmon, lemon, grill | Ingredients and equipment (required) | 0.081 | 0.10 | 0.10 | 100% |
-| 126. eggs, cheddar cheese, microwave | Ingredients and equipment (required) | 0.314 | 0.20 | 0.20 | 100% |
-| 128. chickpeas, garlic, lemon, food processor | Ingredients and equipment (required) | 0.053 | 0.10 | 0.00 | 100% |
-| 129. chicken breast, broccoli, no oven | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% |
-| 130. potatoes, bacon, cheddar cheese, no stovetop | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% |
-| 131. eggs, cheddar cheese, 5 minutes, microwave | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| 132. salmon, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| 133. potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| 134. chicken breast, broccoli, rice, 30 minutes, no oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| 135. apples, oats, 10 minutes, microwave | Ingredients, time and equipment | 0.123 | 0.30 | 0.00 | 100% |
-| 139. sausage, potatoes, 45 minutes, oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% |
-| 140. bananas, yogurt, 5 minutes, blender | Ingredients, time and equipment | 0.080 | 0.20 | 0.00 | 100% |
-| **Mean** | | **0.101** | **0.14** | **0.05** | 100% |
+| Query | Type | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 | Results | Violations@10 |
+|---|---|---|---|---|---|---|---|
+| 101. mushrooms, spinach, eggs | Ingredients only | 0.335 | 0.50 | 0.10 | 100% | 100 | - |
+| 103. chicken thighs, potatoes, carrots | Ingredients only | 0.166 | 0.30 | 0.10 | 100% | 100 | - |
+| 104. sausage, potatoes, green beans | Ingredients only | 0.551 | 0.80 | 0.40 | 100% | 100 | - |
+| 106. bacon, potatoes, eggs, cheddar cheese | Ingredients only | 0.389 | 0.50 | 0.30 | 100% | 100 | - |
+| 107. sweet potato, black beans | Ingredients only | 0.116 | 0.10 | 0.10 | 100% | 100 | - |
+| 108. pork chops, apples | Ingredients only | 0.137 | 0.20 | 0.10 | 100% | 100 | - |
+| 110. zucchini, carrots, eggs | Ingredients only | 0.127 | 0.30 | 0.00 | 100% | 100 | - |
+| 111. eggs, bacon, cheddar cheese, 15 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 100 | 80% |
+| 112. shrimp, garlic, 15 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 100 | 80% |
+| 114. chicken breast, rice, 30 minutes | Ingredients and time | 0.074 | 0.10 | 0.10 | 100% | 100 | 90% |
+| 115. mushrooms, green onions, eggs, 10 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 100 | 100% |
+| 116. sausage, potatoes, 30 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 100 | 80% |
+| 117. yogurt, bananas, 10 minutes | Ingredients and time | 0.121 | 0.20 | 0.00 | 100% | 100 | 50% |
+| 120. chicken thighs, potatoes, carrots, 60 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 100 | 40% |
+| 121. chicken thighs, potatoes, carrots, slow cooker | Ingredients and equipment (required) | 0.052 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 123. pork chops, apples, slow cooker | Ingredients and equipment (required) | 0.000 | 0.00 | 0.00 | 100% | 100 | 0% |
+| 124. salmon, lemon, grill | Ingredients and equipment (required) | 0.076 | 0.10 | 0.10 | 100% | 100 | 0% |
+| 126. eggs, cheddar cheese, microwave | Ingredients and equipment (required) | 0.314 | 0.20 | 0.20 | 100% | 100 | 0% |
+| 128. chickpeas, garlic, lemon, food processor | Ingredients and equipment (required) | 0.053 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 129. chicken breast, broccoli, no oven | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% | 100 | 100% |
+| 130. potatoes, bacon, cheddar cheese, no stovetop | Ingredients and equipment (excluded) | 0.000 | 0.00 | 0.00 | 100% | 100 | 100% |
+| 131. eggs, cheddar cheese, 5 minutes, microwave | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 100 | 100% |
+| 132. salmon, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 100 | 80% |
+| 133. potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 100 | 80% |
+| 134. chicken breast, broccoli, rice, 30 minutes, no oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 100 | 100% |
+| 135. apples, oats, 10 minutes, microwave | Ingredients, time and equipment | 0.118 | 0.30 | 0.00 | 100% | 100 | 70% |
+| 139. sausage, potatoes, 45 minutes, oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 100 | 70% |
+| 140. bananas, yogurt, 5 minutes, blender | Ingredients, time and equipment | 0.075 | 0.20 | 0.00 | 100% | 100 | 30% |
+| **Mean** | | **0.097** | **0.14** | **0.05** | 100% | | **60%** |
+
+### bm25_filter_eval: per query
+
+| Query | Type | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 | Results | Violations@10 |
+|---|---|---|---|---|---|---|---|
+| 101. mushrooms, spinach, eggs | Ingredients only | 0.335 | 0.50 | 0.10 | 100% | 100 | - |
+| 103. chicken thighs, potatoes, carrots | Ingredients only | 0.166 | 0.30 | 0.10 | 100% | 100 | - |
+| 104. sausage, potatoes, green beans | Ingredients only | 0.551 | 0.80 | 0.40 | 100% | 100 | - |
+| 106. bacon, potatoes, eggs, cheddar cheese | Ingredients only | 0.389 | 0.50 | 0.30 | 100% | 100 | - |
+| 107. sweet potato, black beans | Ingredients only | 0.116 | 0.10 | 0.10 | 100% | 100 | - |
+| 108. pork chops, apples | Ingredients only | 0.137 | 0.20 | 0.10 | 100% | 100 | - |
+| 110. zucchini, carrots, eggs | Ingredients only | 0.127 | 0.30 | 0.00 | 100% | 100 | - |
+| 111. eggs, bacon, cheddar cheese, 15 minutes | Ingredients and time | 0.061 | 0.10 | 0.00 | 100% | 19 | 0% |
+| 112. shrimp, garlic, 15 minutes | Ingredients and time | 0.105 | 0.10 | 0.10 | 100% | 13 | 0% |
+| 114. chicken breast, rice, 30 minutes | Ingredients and time | 0.297 | 0.20 | 0.10 | 100% | 31 | 0% |
+| 115. mushrooms, green onions, eggs, 10 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 9 | 0% |
+| 116. sausage, potatoes, 30 minutes | Ingredients and time | 0.098 | 0.20 | 0.00 | 100% | 29 | 0% |
+| 117. yogurt, bananas, 10 minutes | Ingredients and time | 0.352 | 0.40 | 0.20 | 100% | 34 | 0% |
+| 120. chicken thighs, potatoes, carrots, 60 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 59 | 0% |
+| 121. chicken thighs, potatoes, carrots, slow cooker | Ingredients and equipment (required) | 0.052 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 123. pork chops, apples, slow cooker | Ingredients and equipment (required) | 0.000 | 0.00 | 0.00 | 100% | 100 | 0% |
+| 124. salmon, lemon, grill | Ingredients and equipment (required) | 0.076 | 0.10 | 0.10 | 100% | 100 | 0% |
+| 126. eggs, cheddar cheese, microwave | Ingredients and equipment (required) | 0.314 | 0.20 | 0.20 | 100% | 100 | 0% |
+| 128. chickpeas, garlic, lemon, food processor | Ingredients and equipment (required) | 0.053 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 129. chicken breast, broccoli, no oven | Ingredients and equipment (excluded) | 0.122 | 0.10 | 0.00 | 100% | 1 | 0% |
+| 130. potatoes, bacon, cheddar cheese, no stovetop | Ingredients and equipment (excluded) | 0.237 | 0.30 | 0.20 | 100% | 13 | 0% |
+| 131. eggs, cheddar cheese, 5 minutes, microwave | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 8 | 0% |
+| 132. salmon, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.038 | 0.10 | 0.00 | 100% | 28 | 0% |
+| 133. potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 22 | 0% |
+| 134. chicken breast, broccoli, rice, 30 minutes, no oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 4 | 0% |
+| 135. apples, oats, 10 minutes, microwave | Ingredients, time and equipment | 0.380 | 0.50 | 0.10 | 100% | 45 | 0% |
+| 139. sausage, potatoes, 45 minutes, oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 43 | 0% |
+| 140. bananas, yogurt, 5 minutes, blender | Ingredients, time and equipment | 0.120 | 0.30 | 0.00 | 100% | 71 | 0% |
+| **Mean** | | **0.147** | **0.20** | **0.07** | 100% | | **0%** |
+
+### planner_eval: per query
+
+| Query | Type | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 | Results | Violations@10 |
+|---|---|---|---|---|---|---|---|
+| 101. mushrooms, spinach, eggs | Ingredients only | 0.335 | 0.50 | 0.10 | 100% | 100 | - |
+| 103. chicken thighs, potatoes, carrots | Ingredients only | 0.166 | 0.30 | 0.10 | 100% | 100 | - |
+| 104. sausage, potatoes, green beans | Ingredients only | 0.551 | 0.80 | 0.40 | 100% | 100 | - |
+| 106. bacon, potatoes, eggs, cheddar cheese | Ingredients only | 0.389 | 0.50 | 0.30 | 100% | 100 | - |
+| 107. sweet potato, black beans | Ingredients only | 0.116 | 0.10 | 0.10 | 100% | 100 | - |
+| 108. pork chops, apples | Ingredients only | 0.137 | 0.20 | 0.10 | 100% | 100 | - |
+| 110. zucchini, carrots, eggs | Ingredients only | 0.127 | 0.30 | 0.00 | 100% | 100 | - |
+| 111. eggs, bacon, cheddar cheese, 15 minutes | Ingredients and time | 0.061 | 0.10 | 0.00 | 100% | 19 | 0% |
+| 112. shrimp, garlic, 15 minutes | Ingredients and time | 0.105 | 0.10 | 0.10 | 100% | 13 | 0% |
+| 114. chicken breast, rice, 30 minutes | Ingredients and time | 0.297 | 0.20 | 0.10 | 100% | 31 | 0% |
+| 115. mushrooms, green onions, eggs, 10 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 17 | 0% |
+| 116. sausage, potatoes, 30 minutes | Ingredients and time | 0.098 | 0.20 | 0.00 | 100% | 29 | 0% |
+| 117. yogurt, bananas, 10 minutes | Ingredients and time | 0.352 | 0.40 | 0.20 | 100% | 34 | 0% |
+| 120. chicken thighs, potatoes, carrots, 60 minutes | Ingredients and time | 0.000 | 0.00 | 0.00 | 100% | 59 | 0% |
+| 121. chicken thighs, potatoes, carrots, slow cooker | Ingredients and equipment (required) | 0.052 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 123. pork chops, apples, slow cooker | Ingredients and equipment (required) | 0.000 | 0.00 | 0.00 | 100% | 100 | 0% |
+| 124. salmon, lemon, grill | Ingredients and equipment (required) | 0.076 | 0.10 | 0.10 | 100% | 100 | 0% |
+| 126. eggs, cheddar cheese, microwave | Ingredients and equipment (required) | 0.314 | 0.20 | 0.20 | 100% | 100 | 0% |
+| 128. chickpeas, garlic, lemon, food processor | Ingredients and equipment (required) | 0.053 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 129. chicken breast, broccoli, no oven | Ingredients and equipment (excluded) | 0.319 | 0.50 | 0.00 | 100% | 11 | 0% |
+| 130. potatoes, bacon, cheddar cheese, no stovetop | Ingredients and equipment (excluded) | 0.237 | 0.30 | 0.20 | 100% | 13 | 0% |
+| 131. eggs, cheddar cheese, 5 minutes, microwave | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 100 | 0% |
+| 132. salmon, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.038 | 0.10 | 0.00 | 100% | 100 | 0% |
+| 133. potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 22 | 0% |
+| 134. chicken breast, broccoli, rice, 30 minutes, no oven | Ingredients, time and equipment | 0.081 | 0.10 | 0.10 | 100% | 10 | 0% |
+| 135. apples, oats, 10 minutes, microwave | Ingredients, time and equipment | 0.380 | 0.50 | 0.10 | 100% | 100 | 0% |
+| 139. sausage, potatoes, 45 minutes, oven | Ingredients, time and equipment | 0.000 | 0.00 | 0.00 | 100% | 43 | 0% |
+| 140. bananas, yogurt, 5 minutes, blender | Ingredients, time and equipment | 0.120 | 0.30 | 0.00 | 100% | 100 | 0% |
+| **Mean** | | **0.157** | **0.21** | **0.08** | 100% | | **0%** |
+
+### ranked_eval: per query
+
+| Query | Type | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Judged@10 | Results | Violations@10 |
+|---|---|---|---|---|---|---|---|
+| 101. mushrooms, spinach, eggs | Ingredients only | 0.780 | 0.90 | 0.30 | 100% | 100 | - |
+| 103. chicken thighs, potatoes, carrots | Ingredients only | 0.816 | 1.00 | 0.30 | 100% | 100 | - |
+| 104. sausage, potatoes, green beans | Ingredients only | 1.000 | 1.00 | 1.00 | 100% | 100 | - |
+| 106. bacon, potatoes, eggs, cheddar cheese | Ingredients only | 1.000 | 1.00 | 1.00 | 100% | 100 | - |
+| 107. sweet potato, black beans | Ingredients only | 0.872 | 0.90 | 0.20 | 100% | 100 | - |
+| 108. pork chops, apples | Ingredients only | 0.813 | 1.00 | 0.70 | 100% | 100 | - |
+| 110. zucchini, carrots, eggs | Ingredients only | 0.678 | 1.00 | 0.10 | 100% | 100 | - |
+| 111. eggs, bacon, cheddar cheese, 15 minutes | Ingredients and time | 0.478 | 0.90 | 0.00 | 100% | 100 | 0% |
+| 112. shrimp, garlic, 15 minutes | Ingredients and time | 0.755 | 1.00 | 0.20 | 100% | 100 | 0% |
+| 114. chicken breast, rice, 30 minutes | Ingredients and time | 0.435 | 0.40 | 0.10 | 100% | 100 | 0% |
+| 115. mushrooms, green onions, eggs, 10 minutes | Ingredients and time | 0.479 | 0.30 | 0.20 | 100% | 100 | 0% |
+| 116. sausage, potatoes, 30 minutes | Ingredients and time | 0.600 | 0.60 | 0.20 | 100% | 100 | 0% |
+| 117. yogurt, bananas, 10 minutes | Ingredients and time | 0.842 | 0.80 | 0.50 | 100% | 100 | 0% |
+| 120. chicken thighs, potatoes, carrots, 60 minutes | Ingredients and time | 0.483 | 0.50 | 0.10 | 100% | 100 | 0% |
+| 121. chicken thighs, potatoes, carrots, slow cooker | Ingredients and equipment (required) | 0.342 | 0.40 | 0.00 | 100% | 100 | 0% |
+| 123. pork chops, apples, slow cooker | Ingredients and equipment (required) | 0.302 | 0.20 | 0.10 | 100% | 100 | 0% |
+| 124. salmon, lemon, grill | Ingredients and equipment (required) | 0.814 | 0.80 | 0.60 | 100% | 100 | 0% |
+| 126. eggs, cheddar cheese, microwave | Ingredients and equipment (required) | 0.786 | 1.00 | 0.30 | 100% | 100 | 0% |
+| 128. chickpeas, garlic, lemon, food processor | Ingredients and equipment (required) | 0.868 | 1.00 | 0.40 | 100% | 100 | 0% |
+| 129. chicken breast, broccoli, no oven | Ingredients and equipment (excluded) | 0.868 | 1.00 | 0.40 | 100% | 100 | 0% |
+| 130. potatoes, bacon, cheddar cheese, no stovetop | Ingredients and equipment (excluded) | 0.762 | 0.70 | 0.50 | 100% | 100 | 0% |
+| 131. eggs, cheddar cheese, 5 minutes, microwave | Ingredients, time and equipment | 0.587 | 0.60 | 0.20 | 100% | 100 | 0% |
+| 132. salmon, lemon, 30 minutes, grill | Ingredients, time and equipment | 0.638 | 0.70 | 0.30 | 100% | 100 | 0% |
+| 133. potatoes, bacon, cheddar cheese, 60 minutes, no stovetop | Ingredients, time and equipment | 0.344 | 0.30 | 0.10 | 100% | 100 | 0% |
+| 134. chicken breast, broccoli, rice, 30 minutes, no oven | Ingredients, time and equipment | 0.565 | 0.80 | 0.10 | 100% | 100 | 0% |
+| 135. apples, oats, 10 minutes, microwave | Ingredients, time and equipment | 0.952 | 0.90 | 0.80 | 100% | 100 | 0% |
+| 139. sausage, potatoes, 45 minutes, oven | Ingredients, time and equipment | 0.435 | 0.40 | 0.10 | 100% | 100 | 0% |
+| 140. bananas, yogurt, 5 minutes, blender | Ingredients, time and equipment | 0.919 | 1.00 | 0.90 | 100% | 100 | 0% |
+| **Mean** | | **0.686** | **0.75** | **0.35** | 100% | | **0%** |
 
 
 ## Where these numbers come from
@@ -558,6 +661,5 @@ Judgments: `qrels/eval_qrels.txt`, `qrels/eval_topup_qrels.txt`. Unjudged recipe
 | corpus | 2026-12-01 | `data/chunks/` |
 | fields | 2026-12-01 | `data/fields/` |
 | ingredients | 2026-12-01 | `data/fields/` |
-| quality | 2026-12-03 | `results/audit_flags.csv` |
-| judgments_pilot | 2026-12-03 | `pools/annote.csv, pools/pilot_topup.csv` |
-| judgments_eval | 2026-12-03 | `pools/eval_pool.csv, pools/eval_topup.csv` |
+| judgments | 2026-12-01 | `pools/annote.csv, pools/pilot_topup.csv` |
+| judgments_eval | 2026-12-08 | `pools/eval_pool.csv, pools/eval_topup.csv, pools/eval_topup_filter.csv, pools/eval_topup_planner.csv, pools/eval_topup_ranked.csv` |

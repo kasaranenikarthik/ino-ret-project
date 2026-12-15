@@ -1,0 +1,29 @@
+qid,query,strategy,est_pass_rate,candidates_examined,results,removed_time,removed_missing_appliance,removed_excluded_appliance,removed_no_fields,latency_ms
+101,"mushrooms, spinach, eggs",bm25,,100,100,0,0,0,0,404
+103,"chicken thighs, potatoes, carrots",bm25,,100,100,0,0,0,0,235
+104,"sausage, potatoes, green beans",bm25,,100,100,0,0,0,0,210
+106,"bacon, potatoes, eggs, cheddar cheese",bm25,,100,100,0,0,0,0,300
+107,"sweet potato, black beans",bm25,,100,100,0,0,0,0,210
+108,"pork chops, apples",bm25,,100,100,0,0,0,0,267
+110,"zucchini, carrots, eggs",bm25,,100,100,0,0,0,0,226
+111,"eggs, bacon, cheddar cheese, 15 minutes",rank-first,0.4305,100,19,81,0,0,0,431
+112,"shrimp, garlic, 15 minutes",rank-first,0.4305,100,13,87,0,0,0,343
+114,"chicken breast, rice, 30 minutes",rank-first,0.6053,100,31,69,0,0,0,336
+115,"mushrooms, green onions, eggs, 10 minutes",rank-first,0.3744,200,17,183,0,0,0,465
+116,"sausage, potatoes, 30 minutes",rank-first,0.6053,100,29,71,0,0,0,309
+117,"yogurt, bananas, 10 minutes",rank-first,0.3744,100,34,66,0,0,0,311
+120,"chicken thighs, potatoes, carrots, 60 minutes",rank-first,0.7955,100,59,41,0,0,0,326
+121,"chicken thighs, potatoes, carrots, slow cooker",filter-first,0.0182,40694,100,0,0,0,0,186
+123,"pork chops, apples, slow cooker",filter-first,0.0182,40694,100,0,0,0,0,220
+124,"salmon, lemon, grill",filter-first,0.0396,88431,100,0,0,0,0,159
+126,"eggs, cheddar cheese, microwave",filter-first,0.0337,75087,100,0,0,0,0,261
+128,"chickpeas, garlic, lemon, food processor",rank-first,0.0504,100,100,0,0,0,0,252
+129,"chicken breast, broccoli, no oven",rank-first,0.5342,300,11,0,0,289,0,263
+130,"potatoes, bacon, cheddar cheese, no stovetop",rank-first,0.5325,100,13,0,0,87,0,243
+131,"eggs, cheddar cheese, 5 minutes, microwave",filter-first,0.0102,22685,100,0,0,0,0,376
+132,"salmon, lemon, 30 minutes, grill",filter-first,0.0240,47306,100,0,0,0,0,277
+133,"potatoes, bacon, cheddar cheese, 60 minutes, no stovetop",rank-first,0.4236,100,22,38,0,57,0,345
+134,"chicken breast, broccoli, rice, 30 minutes, no oven",rank-first,0.3234,200,10,102,0,181,0,389
+135,"apples, oats, 10 minutes, microwave",filter-first,0.0126,30926,100,0,0,0,0,272
+139,"sausage, potatoes, 45 minutes, oven",rank-first,0.3302,100,43,53,6,0,0,341
+140,"bananas, yogurt, 5 minutes, blender",filter-first,0.0157,43505,100,0,0,0,0,272

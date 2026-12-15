@@ -1,0 +1,29 @@
+qid,query,strategy,est_pass_rate,candidates_examined,results,removed_time,removed_missing_appliance,removed_excluded_appliance,removed_no_fields,latency_ms
+101,"mushrooms, spinach, eggs",bm25,,100,100,0,0,0,0,521
+103,"chicken thighs, potatoes, carrots",bm25,,100,100,0,0,0,0,240
+104,"sausage, potatoes, green beans",bm25,,100,100,0,0,0,0,213
+106,"bacon, potatoes, eggs, cheddar cheese",bm25,,100,100,0,0,0,0,322
+107,"sweet potato, black beans",bm25,,100,100,0,0,0,0,228
+108,"pork chops, apples",bm25,,100,100,0,0,0,0,252
+110,"zucchini, carrots, eggs",bm25,,100,100,0,0,0,0,235
+111,"eggs, bacon, cheddar cheese, 15 minutes",bm25,,100,100,0,0,0,0,416
+112,"shrimp, garlic, 15 minutes",bm25,,100,100,0,0,0,0,342
+114,"chicken breast, rice, 30 minutes",bm25,,100,100,0,0,0,0,351
+115,"mushrooms, green onions, eggs, 10 minutes",bm25,,100,100,0,0,0,0,480
+116,"sausage, potatoes, 30 minutes",bm25,,100,100,0,0,0,0,313
+117,"yogurt, bananas, 10 minutes",bm25,,100,100,0,0,0,0,332
+120,"chicken thighs, potatoes, carrots, 60 minutes",bm25,,100,100,0,0,0,0,451
+121,"chicken thighs, potatoes, carrots, slow cooker",bm25,,100,100,0,0,0,0,282
+123,"pork chops, apples, slow cooker",bm25,,100,100,0,0,0,0,328
+124,"salmon, lemon, grill",bm25,,100,100,0,0,0,0,238
+126,"eggs, cheddar cheese, microwave",bm25,,100,100,0,0,0,0,280
+128,"chickpeas, garlic, lemon, food processor",bm25,,100,100,0,0,0,0,244
+129,"chicken breast, broccoli, no oven",bm25,,100,100,0,0,0,0,269
+130,"potatoes, bacon, cheddar cheese, no stovetop",bm25,,100,100,0,0,0,0,243
+131,"eggs, cheddar cheese, 5 minutes, microwave",bm25,,100,100,0,0,0,0,433
+132,"salmon, lemon, 30 minutes, grill",bm25,,100,100,0,0,0,0,315
+133,"potatoes, bacon, cheddar cheese, 60 minutes, no stovetop",bm25,,100,100,0,0,0,0,364
+134,"chicken breast, broccoli, rice, 30 minutes, no oven",bm25,,100,100,0,0,0,0,382
+135,"apples, oats, 10 minutes, microwave",bm25,,100,100,0,0,0,0,340
+139,"sausage, potatoes, 45 minutes, oven",bm25,,100,100,0,0,0,0,366
+140,"bananas, yogurt, 5 minutes, blender",bm25,,100,100,0,0,0,0,341

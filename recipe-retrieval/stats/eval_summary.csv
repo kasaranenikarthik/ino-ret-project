@@ -1,2 +1,5 @@
-run,queries,nDCG@10,P@10 (grade 1+),P@10 (grade 2),judged@10
-bm25_eval,28,0.1006,0.1429,0.0536,1.0000
+run,queries,nDCG@10,P@10 (grade 1+),P@10 (grade 2),judged@10,queries with < 10 results,violations@10 (constrained queries)
+bm25_eval,28,0.0965,0.1429,0.0536,1.0000,0,0.5952
+bm25_filter_eval,28,0.1473,0.1964,0.0750,1.0000,4,0.0000
+planner_eval,28,0.1573,0.2143,0.0786,1.0000,0,0.0000
+ranked_eval,28,0.6862,0.7536,0.3464,1.0000,0,0.0000

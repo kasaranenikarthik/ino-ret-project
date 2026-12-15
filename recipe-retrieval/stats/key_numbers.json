@@ -6,8 +6,10 @@
   "Oven / stovetop / grill / slow cooker": "46.6% / 46.8% / 3.9% / 1.8%",
   "Distinct canonical ingredients": "159,762",
   "Ingredient mentions that are staples": "48.5%",
-  "Recipes with malformed ingredient data": "44,062 (2.0%)",
   "Judged recipes (pilot)": "205: 63 grade 2, 40 grade 1, 102 grade 0",
-  "Judged recipes (eval)": "568: 187 grade 2, 108 grade 1, 273 grade 0",
-  "Evaluation, bm25_eval": "nDCG@10 0.101, P@10 0.14 (grade 1+) / 0.05 (grade 2), 100% judged, 28 queries"
+  "Judged recipes (eval)": "803: 200 grade 2, 182 grade 1, 421 grade 0",
+  "Evaluation, bm25_eval": "nDCG@10 0.097, P@10 0.14 (grade 1+) / 0.05 (grade 2), 100% judged, 28 queries, 60% of constrained top 10s break a constraint, 0 queries with fewer than 10 results",
+  "Evaluation, bm25_filter_eval": "nDCG@10 0.147, P@10 0.20 (grade 1+) / 0.07 (grade 2), 100% judged, 28 queries, 0% of constrained top 10s break a constraint, 4 queries with fewer than 10 results",
+  "Evaluation, planner_eval": "nDCG@10 0.157, P@10 0.21 (grade 1+) / 0.08 (grade 2), 100% judged, 28 queries, 0% of constrained top 10s break a constraint, 0 queries with fewer than 10 results",
+  "Evaluation, ranked_eval": "nDCG@10 0.686, P@10 0.75 (grade 1+) / 0.35 (grade 2), 100% judged, 28 queries, 0% of constrained top 10s break a constraint, 0 queries with fewer than 10 results"
 }

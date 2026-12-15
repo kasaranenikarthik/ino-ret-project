@@ -1521,7 +1521,9 @@ def write_qrels(sheet_path, out_path, log=print, accept_pregrades: bool = False)
         raise SystemExit(
             f"No grades found: all {blank} rows of {sheet_path} have an empty final_grade, so nothing was written.\n"
             "Enter 0, 1 or 2 in the final_grade column for each recipe (read them in the matching .html page),\n"
-            "save the file as CSV under the same name, then run this command again.")
+            "save the file as CSV under the same name, then run this command again.\n"
+            "To accept every draft grade instead: rerun the pool or topup command that made the sheet with\n"
+            "--final-grades --force (fills final_grade in the sheet), or add --accept-pregrades here.")
     with open(out_path, "w") as f:
         f.write("\n".join(lines) + "\n")
     log(f"wrote {len(lines)} qrels lines ({n + accepted} recipes + duplicates) to {out_path}")
@@ -1759,7 +1761,8 @@ def main(argv=None):
             print(f"  Q{qid:>3}: {len(es):2d} new   draft grades 2/1/0 = {g.count(2)}/{g.count(1)}/{g.count(0)}"
                   + (f"   ({pre} near-duplicate(s) of judged recipes, grade filled in)" if pre else ""))
         step = "Next" if args.final_grades else "When every final_grade is filled"
-        print(f"\n{step}:  python src/pool_annote.py qrels --sheet {args.out}.csv --out qrels/{args.set}_topup_qrels.txt")
+        qrels_out = f"qrels/{os.path.basename(args.out)}_qrels.txt"           # named after the sheet: one file per round
+        print(f"\n{step}:  python src/pool_annote.py qrels --sheet {args.out}.csv --out {qrels_out}")
         return
     if args.cmd == "pool":
         _refuse_overwrite([args.out + ".csv", args.out + ".html"], args.force)

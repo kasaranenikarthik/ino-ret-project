@@ -1,0 +1,497 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Relevance judgments</title><style>
+:root{--bg:#fafaf8;--card:#fff;--fg:#1d1d1b;--mute:#6b6b66;--line:#e4e2dc;--q:#d8f0dc;--st:#ecebe7;--ex:#fadcd9;
+--opt:#fbf0c9;--var:#fde2c4;--g2:#2e7d32;--g1:#b26a00;--g0:#c62828;--hl:#fff3b0}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#20201e;--fg:#ecebe6;--mute:#a09f98;--line:#34332f;
+--q:#1f3d25;--st:#2c2c29;--ex:#4a2523;--opt:#4a4020;--var:#4d3418;--hl:#4d4520}}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:24px}
+main{max-width:980px;margin:auto}h2{margin:40px 0 4px}.narr{color:var(--mute);margin:0 0 6px}
+.cons{font-size:13px;color:var(--mute);margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.title{font-weight:600;font-size:16px}
+.meta{font-size:12px;color:var(--mute)}.badge{font-weight:700;border-radius:6px;padding:1px 8px;color:#fff}
+.g2{background:var(--g2)}.g1{background:var(--g1)}.g0{background:var(--g0)}
+.judg{margin:6px 0}.notes{font-size:13px;color:var(--mute)}
+.ings{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none}
+.ings li{border-radius:6px;padding:2px 8px;font-size:13px}.query{background:var(--q)}.staple{background:var(--st)}
+.extra{background:var(--ex)}.optional{background:var(--opt)}.variant{background:var(--var)}
+.tag{font-size:11px;color:var(--mute);margin-left:4px}ol{margin:6px 0 6px 20px;padding:0}ol li{margin:2px 0}
+.time,.eq{font-size:13px;margin-top:6px}mark{background:var(--hl);color:inherit}
+.legend span{display:inline-block;border-radius:6px;padding:1px 8px;margin-right:6px;font-size:12px}
+.qhead{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:6px 0 4px}
+.qhead div{margin:3px 0}
+.scroll{overflow-x:auto}.toc{border-collapse:collapse;width:100%;font-size:14px}
+.toc th,.toc td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.toc th{color:var(--mute);font-weight:600}a{color:inherit}
+.rules{margin:4px 0 10px 20px;padding:0}.rules li{margin:2px 0}
+.cardmeta{margin:6px 0 2px}.cardmeta div{margin:1px 0}.cardmeta a{word-break:break-all}
+.viol{margin:4px 0 6px 20px;padding:0}.viol li{margin:3px 0}.viol li.hard b{color:var(--g0)}
+.sev{color:var(--mute);font-size:12px}.ok{color:var(--g2);margin:4px 0}
+.note{border-left:4px solid var(--g1);background:var(--card);padding:8px 14px;margin:12px 0;border-radius:6px}
+code{font-size:12px;word-break:break-all}
+</style></head><body><main>
+<h1>Relevance judgments</h1>
+<p class='narr'>Recipes in the top 10 of planner_eval that had no judgment yet, with near-duplicate recipes merged. Rows marked as near-duplicates of a judged recipe come with that grade filled in.</p>
+<h2>Grading rubric</h2><div class='qhead'><div><b>Grades</b></div><ul class='rules'>
+<li><b>2</b>: uses every query ingredient, nothing beyond pantry staples, and meets every time and equipment constraint</li>
+<li><b>1</b>: exactly one soft violation</li>
+<li><b>0</b>: two or more soft violations, or any hard violation</li>
+</ul><div><b>Soft violations</b> (each counts once)</div><ul class='rules'>
+<li>Each extra ingredient beyond the pantry staples</li>
+<li>Each query ingredient that is missing</li>
+<li>Each query ingredient used in a different form (fresh tomatoes for canned, linguine for spaghetti); a pantry staple standing in, such as garlic powder for garlic, is not a violation</li>
+<li>Stated time over the limit by up to 25%</li>
+<li>Total time can&#x27;t be verified because a substantial step gives no duration, such as “cook rice per package directions” (counts once)</li>
+</ul><div><b>Hard violations</b> (any one gives grade 0)</div><ul class='rules'>
+<li>Stated time more than 25% over the limit</li>
+<li>A required appliance is not used</li>
+<li>An excluded appliance is used</li>
+<li>None of the query ingredients are used</li>
+</ul><div><b>Sources</b></div><ul class='rules'>
+<li>Ingredients are judged from the recipe&#x27;s ingredient-name list only.</li>
+<li>Time and equipment are judged from the directions only.</li>
+<li>Time is the sum of the durations the directions state, including marinating and resting; for a range such as 35–40 minutes the higher number is used.</li>
+<li>Items marked optional count as extras, because the ingredient-name list does not record that they are optional.</li>
+</ul></div>
+<h2>Pantry staples</h2><div class='qhead'><div>Assumed to be on hand and never counted as extras. Size, preparation and fat/salt words are ignored (“large eggs”, “extra-virgin olive oil”, “low-sodium broth”).</div><ul class='rules'>
+<li><b>Water</b>: water, ice, ice cubes, ice water</li>
+<li><b>Salt and pepper</b>: salt, pepper, black pepper, ground black pepper, ground pepper, peppercorns, seasoned salt, seasoning salt</li>
+<li><b>Fats and oils</b>: butter, margarine, oleo, shortening, vegetable shortening, oil, vegetable oil, canola oil, olive oil, corn oil, peanut oil, sunflower oil, safflower oil, cooking oil, salad oil, cooking spray</li>
+<li><b>Baking basics</b>: flour, all-purpose flour, sugar, white sugar, brown sugar, powdered sugar, confectioners sugar, icing sugar, baking soda, baking powder, cornstarch, corn starch, vanilla, vanilla extract</li>
+<li><b>Milk and eggs</b>: milk, egg, eggs, egg whites, egg yolks</li>
+<li><b>Onion and garlic</b>: onion, yellow onion, white onion, red onion, sweet onion, spanish onion, vidalia onion, garlic, garlic cloves, cloves garlic, fresh garlic</li>
+<li><b>Dried herbs and spices</b>: garlic powder, garlic salt, onion powder, dried minced onion, paprika, chili powder, cumin, ground cumin, cinnamon, ground cinnamon, nutmeg, ground nutmeg, ground ginger, ground cloves, allspice, ground allspice, cayenne, cayenne pepper, ground red pepper, red pepper flakes, crushed red pepper, crushed red pepper flakes, dry mustard, ground mustard, oregano, dried oregano, oregano leaves, thyme, dried thyme, thyme leaves, dried basil, dried parsley, parsley flakes, dried rosemary, bay leaf, bay leaves, italian seasoning, dried dill, dill weed</li>
+<li><b>Condiments</b>: ketchup, catsup, mustard, yellow mustard, prepared mustard, dijon mustard, mayonnaise, mayo, soy sauce, worcestershire sauce, hot sauce, hot pepper sauce, vinegar, white vinegar, cider vinegar, apple cider vinegar, distilled white vinegar, honey</li>
+<li><b>Broth and bouillon</b>: broth, stock, chicken broth, beef broth, vegetable broth, chicken stock, beef stock, vegetable stock, bouillon, chicken bouillon, beef bouillon, bouillon cubes, chicken bouillon cubes, beef bouillon cubes, chicken bouillon granules, beef bouillon granules</li>
+</ul><div>Everything else is an extra: fresh herbs, other fresh produce, meat and fish, cheese, cream, sour cream, yogurt, canned soups, seasoning packets and mixes, bottled sauces, and less common spices (curry powder, garam masala, turmeric, coriander).</div></div>
+<div class='note'><b>Note:</b> Ingredients are matched with hand-written rules, one set per query ingredient. There are no embeddings or fuzzy matching. These rules exist only for the ingredients in our queries and candidates. A new query ingredient needs its own rule set before it can be graded.</div>
+<p class='legend'>Ingredient colours on each recipe: <span class='query'>query ingredient</span><span class='variant'>different form</span><span class='extra'>extra</span><span class='staple'>staple</span></p>
+<h2>Queries</h2><div class='scroll'><table class='toc'><thead><tr><th>Query</th><th>Type</th><th>Query text</th><th>Recipes</th><th>Grades 2 / 1 / 0</th></tr></thead><tbody>
+<tr><td><a href='#q115'>Q115</a></td><td>Ingredients and time</td><td>mushrooms, green onions, eggs, 10 minutes</td><td>1</td><td>0 / 0 / 1</td></tr>
+<tr><td><a href='#q129'>Q129</a></td><td>Ingredients and equipment (excluded)</td><td>chicken breast, broccoli, no oven</td><td>7</td><td>0 / 2 / 5</td></tr>
+<tr><td><a href='#q131'>Q131</a></td><td>Ingredients, time and equipment</td><td>eggs, cheddar cheese, 5 minutes, microwave</td><td>2</td><td>0 / 0 / 2</td></tr>
+<tr><td><a href='#q134'>Q134</a></td><td>Ingredients, time and equipment</td><td>chicken breast, broccoli, rice, 30 minutes, no oven</td><td>5</td><td>0 / 0 / 5</td></tr>
+</tbody></table></div>
+<h2 id='q115'>Q115 · Ingredients and time</h2><div class='qhead'><div><b>Query:</b> mushrooms, green onions, eggs, 10 minutes</div><div><b>Narrative:</b> The user wants a very quick meal from mushrooms, green onions and eggs, such as an omelet or scramble, ready within 10 minutes.</div><div><b>Ingredients:</b> mushrooms, green onions, eggs</div><div><b>Time:</b> within 10 min; over 12.5 min is too long</div></div>
+<div class='card' id='q115-501570'><div class='head'><span class='badge g0'>0</span><span class='title'>Denver Breakfast Scramble</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 501570</div><div><b>Ranking used:</b> run planner_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=884684' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=884684</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: green onions is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: green pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: american cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “place cheese slices on top of mixture to melt for the last few minutes of cooking.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>mushroom stems<span class='tag'>mushrooms</span></li>
+<li class='staple'>onion</li>
+<li class='extra'>green pepper</li>
+<li class='staple'>oleo</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+<li class='staple'>milk</li>
+<li class='extra'>american cheese</li>
+<li class='staple'>salt</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 c. diced, cooked ham · 1 (2 oz.) jar mushroom stems · 1/4 c. chopped onion · 2 Tbsp. chopped green pepper · 2 Tbsp. oleo · 8 eggs or egg substitute · 1/3 c. skim milk · 4 slices American cheese · salt and pepper to taste</div>
+<ol>
+<li>In a 10-inch skillet, cook ham, mushrooms, onion and green pepper in oleo over medium heat for 5 minutes.</li>
+<li>Beat together eggs, milk, salt and dash of pepper.</li>
+<li>Add to skillet.</li>
+<li>Continue cooking over medium heat, stirring constantly, for 4 minutes or until eggs are cooked throughout, but are still glossy and moist.</li>
+<li>Place cheese slices on top of mixture to melt for the last few minutes of cooking.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>5 min</mark> <span class='meta'>“5 minutes”</span>, <mark>4 min</mark> <span class='meta'>“4 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “place cheese slices on top of mixture to melt for the last few minutes of cooking.”</div>
+<div class='eq'><b>Equipment:</b> stovetop, skillet, whisk</div></div>
+<h2 id='q129'>Q129 · Ingredients and equipment (excluded)</h2><div class='qhead'><div><b>Query:</b> chicken breast, broccoli, no oven</div><div><b>Narrative:</b> The user has no working oven and wants a dinner from chicken breast and broccoli. Stovetop, microwave and slow cooker are fine.</div><div><b>Ingredients:</b> chicken breast, broccoli</div><div><b>Equipment:</b> must not use oven</div></div>
+<div class='card' id='q129-1757027'><div class='head'><span class='badge g1'>1</span><span class='title'>Solo Chicken Breast and Lemon Broccoli</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1757027</div><div><b>Ranking used:</b> run planner_eval #5</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/solo-chicken-breast-and-lemon-broccoli-34439' target='_blank' rel='noopener'>http://www.food.com/recipe/solo-chicken-breast-and-lemon-broccoli-34439</a></div></div><div class='judg'><b>Grade 1 — one soft violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chicken breast<span class='tag'>chicken breast</span></li>
+<li class='staple'>flour</li>
+<li class='staple'>black pepper</li>
+<li class='staple'>olive oil</li>
+<li class='staple'>butter</li>
+<li class='query'>broccoli floret<span class='tag'>broccoli</span></li>
+<li class='query'>chicken<span class='tag'>chicken breast</span></li>
+<li class='extra'>lemon</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 boneless skinless chicken breast · 2 tablespoons flour · 1 teaspoon black pepper · 1 tablespoon olive oil · 1 teaspoon butter · 1 cup broccoli floret · 13 cup chicken stock · 1 lemon, juice of</div>
+<ol>
+<li>Heat the olive oil and butter in a large frying pan until the butter stops foaming Pat dry the chicken breast and coat with the flour and black pepper.</li>
+<li>Place the chicken in the hot oil/butter, fry for 5 minutes and flip, frying for additional 5 minutes or until the internal temperature is 160 degrees (F).</li>
+<li>When the chicken is done, remove to a plate and stir fry the broccoli for 2 minutes or until tender crisp.</li>
+<li>Turn off the heat, add the chicken stock and the juice from the lemon and stir until the mixture starts to thicken.</li>
+<li>Pour the lemon broccoli over the chicken breast.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, skillet</div></div>
+<div class='card' id='q129-834477'><div class='head'><span class='badge g1'>1</span><span class='title'>Tender Chicken And Broccoli</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 834477</div><div><b>Ranking used:</b> run planner_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=675878' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=675878</a></div></div><div class='judg'><b>Grade 1 — one soft violation</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: onion soup mix is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='staple'>oil</li>
+<li class='staple'>chicken broth</li>
+<li class='extra'>onion soup mix</li>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+<li class='staple'>flour</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 to 1 1/2 lb. chicken breasts, boneless · 2 Tbsp. oil · 1 can chicken broth · 1 pkg. onion soup mix · 1 bag frozen Hanover broccoli spears · 1/2 c. flour</div>
+<ol>
+<li>Pound chicken breasts to thin slices. If the breasts are thick, use a knife to fillet them first and then pound them.</li>
+<li>Dip flattened chicken in flour.</li>
+<li>Heat oil in pan and brown the chicken breasts lightly.</li>
+<li>In a deep pan on top of stove, add 1 can chicken broth and 1 package onion soup mix. Add chicken and simmer. Add the broccoli spears.</li>
+<li>Cover and cook until done. Serve over rice.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, knife, skillet</div></div>
+<div class='card' id='q129-1342598'><div class='head'><span class='badge g0'>0</span><span class='title'>Chicken Broccoli Rice (Cbr) </span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1342598</div><div><b>Ranking used:</b> run planner_eval #2</div><div><b>Recipe source link:</b> <a href='http://www.epicurious.com/recipes/member/views/chicken-broccoli-rice-cbr-50143684' target='_blank' rel='noopener'>http://www.epicurious.com/recipes/member/views/chicken-broccoli-rice-cbr-5014...</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: packet is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: lemon pepper is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>packet</li>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+<li class='query'>cream of broccoli<span class='tag'>broccoli</span></li>
+<li class='staple'>milk</li>
+<li class='staple'>pepper</li>
+<li class='staple'>salt</li>
+<li class='extra'>lemon pepper</li>
+<li class='staple'>olive oil</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 packet or 2 cups rice · 4 chicken breasts, boneless and skinless · 1 cup chopped broccoli · 1 can cream of broccoli · 3/4 cup milk · 1/2 tsp pepper · 1/2 tsp season salt · 1 tsp lemon pepper seasoning · 1 tbsp olive oil</div>
+<ol>
+<li>1. Cook chicken breasts thoroughly. You may use frozen chicken breasts but they must be thawed or boiled.</li>
+<li></li>
+<li>2. Cut chicken breasts into strips.</li>
+<li></li>
+<li>3. Heat 1 tbsp of olive oil and add chicken breasts.</li>
+<li></li>
+<li>4. Add pepper, season salt, and lemon pepper seasoning.</li>
+<li></li>
+<li>5. Stir all ingredients together and cook for a bit, but do not leave it alone as chicken and broccoli will burn.</li>
+<li></li>
+<li>6. Cook rice according to directions on packet or bag.</li>
+<li></li>
+<li>7. Add 1 can of cream of broccoli soup.</li>
+<li></li>
+<li>8. Pour milk into the emptied can and stir around to get all content of cream of broccoli.</li>
+<li></li>
+<li>9. Stir all ingredients in pot, simmer on low for approximately 10-15 minutes, stirring constantly.</li>
+<li></li>
+<li>10. Pour chicken and broccoli dish over rice and enjoy.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, baking dish, cutting board, knife, pot</div></div>
+<div class='card' id='q129-1086625'><div class='head'><span class='badge g0'>0</span><span class='title'>Grilled Stuffed Chicken Breasts</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1086625</div><div><b>Ranking used:</b> run planner_eval #6</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/grilled-stuffed-chicken-breasts-169958' target='_blank' rel='noopener'>http://www.food.com/recipe/grilled-stuffed-chicken-breasts-169958</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cheddar cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: toothpicks is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>fresh broccoli<span class='tag'>broccoli</span></li>
+<li class='extra'>cheddar cheese</li>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='extra'>toothpicks</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 bunch fresh broccoli · 3 cups shredded cheddar cheese · 6 boneless chicken breasts · 12 toothpicks</div>
+<ol>
+<li>Wash and chop broccoli into very small pieces.</li>
+<li>Cut a &quot;pocket&quot; in each chicken breast by cutting lenghth wise down one side of the breast(Do NOT &quot;butterfly&quot; the chicken breast, it should only have a cut for the &quot;pocket&quot; down ONE side!).</li>
+<li>Stuff each &quot;pocket&quot; with broccoli and cheese.</li>
+<li>Use the toothpicks to wind through and sew the pocket shut with them.</li>
+<li>Place the on the grill and heat until chicken is thoroughly cooked (about 20 minutes.).</li>
+<li>Remember to remove the toothpicks before serving!</li>
+</ol>
+<div class='eq'><b>Equipment:</b> grill, cutting board, knife</div></div>
+<div class='card' id='q129-630307'><div class='head'><span class='badge g0'>0</span><span class='title'>Broccoli Lemon Chicken Breast</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 630307</div><div><b>Ranking used:</b> run planner_eval #7</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=208202' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=208202</a></div></div><div class='judg'><b>Grade 0 — two soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: broccoli is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: broccoli soup is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>broccoli soup</li>
+<li class='query'>chicken breast<span class='tag'>chicken breast</span></li>
+<li class='staple'>black pepper</li>
+<li class='staple'>salt</li>
+<li class='staple'>milk</li>
+<li class='staple'>flour</li>
+<li class='staple'>garlic powder</li>
+<li class='staple'>paprika</li>
+<li class='staple'>shortening</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 can broccoli soup · 3 chicken breast · 1/4 tsp. black pepper · 1/2 tsp. salt · 1 can (soup) milk · 1/2 c. flour · 1/2 tsp. garlic powder · 1/4 tsp. paprika · 1 c. shortening</div>
+<ol>
+<li>Mix all dry ingredients in mixing bowl.</li>
+<li>Roll chicken breast in flour mixture until well coated.</li>
+<li>Brown chicken breast in shortening in skillet.</li>
+<li>When well browned, remove from skillet. Place in baking dish.</li>
+<li>Pour 1 can broccoli soup and 1 can milk over chicken.</li>
+<li>Place 1 thin slice lemon on back of chicken breast. Cook on low heat 8 or 10 minutes.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, baking dish, cutting board, knife, mixing bowl, skillet</div></div>
+<div class='card' id='q129-1911277'><div class='head'><span class='badge g0'>0</span><span class='title'>Chicken Teriyaki</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1911277</div><div><b>Ranking used:</b> run planner_eval #8</div><div><b>Recipe source link:</b> <a href='http://cookpad.com/us/recipes/340623-chicken-teriyaki' target='_blank' rel='noopener'>http://cookpad.com/us/recipes/340623-chicken-teriyaki</a></div></div><div class='judg'><b>Grade 0 — six soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: carrot is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: mirin is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sake is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: white pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: skillet is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sauce pan is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chicken breast<span class='tag'>chicken breast</span></li>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+<li class='extra'>carrot</li>
+<li class='extra'>mirin</li>
+<li class='staple'>soy sauce</li>
+<li class='extra'>sake</li>
+<li class='extra'>white pepper</li>
+<li class='staple'>salt</li>
+<li class='staple'>flour</li>
+<li class='extra'>skillet</li>
+<li class='extra'>sauce pan</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 8 oz chicken breast · 1 1/4 medium bunch of broccoli · 1 1/4 large carrot · 3 fl oz mirin · 2 fl oz soy sauce · 2 fl oz sake · 1 white pepper · 1 salt · 3 oz flour · 1 skillet · 1 sauce pan</div>
+<ol>
+<li>Prepare The Vegetables First we start by cutting the broccoli and the carrots.</li>
+<li>Presentation of Japanese food depends a lot on cutting techniques, so take care when you cut them.</li>
+<li>Experts like Chef Matsuda may alternate knife angles or roll the vegetable as he cuts.</li>
+<li>Season The Chicken Sprinkle a little white pepper and salt on both sides of the chicken breast.</li>
+<li>Now coat the chicken with a bit of flour.</li>
+<li>To make the teriyaki sauce, mix 2 oz of soy sauce with 3 oz of mirin, or a ratio of 4 parts soy sauce to 6 parts mirin.</li>
+<li>Place the cut broccoli and carrots in a pot of boiling water to cook.</li>
+<li>The broccoli will cook faster than the carrots, so remove the broccoli after a few minutes and let the carrots cook a little longer.</li>
+<li>Place a few pieces of unwrapped garlic on a skillet with a generous amount of vegetable oil on low heat so it will not burning.</li>
+<li>Stir occasionally and cook for a few minutes and then remove.</li>
+<li>Pan fry the chicken in the skillet for about 4-5 minutes on medium heat and then flip and cook the other side of the chicken breast for another 2 minutes.</li>
+<li>When fully cooked, pour in about 2 oz of sake into the skillet to flash or flambe the chicken.</li>
+<li>Now add in the teriyaki sauce and cook to reduce the sauce until it is thick and hearty.</li>
+<li>Delicately cut the chicken breast.</li>
+<li>Place the broccoli and carrots on the plate, followed by the cut chicken breast.</li>
+<li>Now douse the teriyaki sauce over the chicken.</li>
+<li>Time to eat.</li>
+<li>Enjoy.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> stovetop, cutting board, knife, mixing bowl, pot, skillet</div></div>
+<div class='card' id='q129-1653453'><div class='head'><span class='badge g0'>0</span><span class='title'>2 Cheese Chicken Breast With Broccoli</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1653453</div><div><b>Ranking used:</b> run planner_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/2-cheese-chicken-breast-with-broccoli-322071' target='_blank' rel='noopener'>http://www.food.com/recipe/2-cheese-chicken-breast-with-broccoli-322071</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red sweet bell pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cheese sauce is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sherry wine is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check chicken breast: chicken (cut unspecified)</div>
+<ul class='ings'>
+<li class='query'>chicken<span class='tag'>chicken breast</span></li>
+<li class='query'>broccoli florets<span class='tag'>broccoli</span></li>
+<li class='extra'>red sweet bell pepper</li>
+<li class='extra'>cheese sauce</li>
+<li class='extra'>sherry wine</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 5 -6 boneless skinless chicken breast halves · 1 (16 ounce) package frozen broccoli florets, thawed · 1 red sweet bell pepper, julienned · 1 (16 ounce) jar cheese sauce (parmesan cheese and mozzarella cheese creation sauce) · 3 tablespoons sherry wine</div>
+<ol>
+<li>In a large skillet, brown chicken breasts and place in oval 5-6 quart slow cooker sprayed withy vegetable cooking spray.</li>
+<li>Place broccoli florets on plate, remove much of the stem and discard.</li>
+<li>In a large bowl, combine broccoli florets, julienne bell pepper, cheese sauce, and sherry and mix well.</li>
+<li>Spoon over chicken breasts.</li>
+<li>Cover and cook on low for 4-5 hours.</li>
+</ol>
+<div class='eq'><b>Equipment:</b> slow cooker, stovetop, cutting board, knife, mixing bowl, skillet, spoon</div></div>
+<h2 id='q131'>Q131 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> eggs, cheddar cheese, 5 minutes, microwave</div><div><b>Narrative:</b> The user wants a microwave egg dish with cheddar, ready within 5 minutes. The recipe must use the microwave.</div><div><b>Ingredients:</b> eggs, cheddar cheese</div><div><b>Time:</b> within 5 min; over 6.25 min is too long</div><div><b>Equipment:</b> must use microwave</div></div>
+<div class='card' id='q131-31372'><div class='head'><span class='badge g0'>0</span><span class='title'>Broccoli And Sausage Quiche</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 31372</div><div><b>Ranking used:</b> run planner_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=831334' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=831334</a></div></div><div class='judg'><b>Grade 0 — seven soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: pie shells is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: hot sausage is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: broccoli cuts is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: whipping cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: velveeta is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: mozzarella cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “bake pie shells.”; “brown sausage and drain.”; “cook broccoli according to package and drain.”</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>pie shells</li>
+<li class='extra'>hot sausage</li>
+<li class='extra'>broccoli cuts</li>
+<li class='extra'>whipping cream</li>
+<li class='extra'>velveeta</li>
+<li class='query'>cheddar cheese<span class='tag'>cheddar cheese</span></li>
+<li class='extra'>mozzarella cheese</li>
+<li class='query'>eggs<span class='tag'>eggs</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 pie shells · 1 lb. hot sausage · 1 pkg. broccoli cuts · 1 c. whipping cream · 1 small pkg. Velveeta · 1 c. grated Cheddar cheese · 1 c. grated Mozzarella cheese · 5 eggs</div>
+<ol>
+<li>Separate 1 egg and beat until frothy.</li>
+<li>Brush pie shells with white, but do not saturate.</li>
+<li>Bake pie shells.</li>
+<li>Brown sausage and drain.</li>
+<li>Cook broccoli according to package and drain.</li>
+<li>Combine whipping cream, Velveeta and Cheddar cheese and microwave 3 to 4 minutes.</li>
+<li>Beat eggs and combine with cheese mixture.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>3-4 min</mark> <span class='meta'>“3 to 4 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> bake — “bake pie shells.”; brown — “brown sausage and drain.”; cook — “cook broccoli according to package and drain.”</div>
+<div class='eq'><b>Equipment:</b> <mark>microwave</mark> <span class='meta'>“combine whipping cream, velveeta and cheddar cheese and microwave 3 to 4 minutes”</span>, oven, stovetop, baking dish, colander, mixing bowl, pastry brush, skillet, whisk</div></div>
+<div class='card' id='q131-921232'><div class='head'><span class='badge g0'>0</span><span class='title'>Chili Cheese Dip Iii</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 921232</div><div><b>Ranking used:</b> run planner_eval #10</div><div><b>Recipe source link:</b> <a href='http://www.allrecipes.com/recipe/17088/chili-cheese-dip-iii/' target='_blank' rel='noopener'>http://www.allrecipes.com/recipe/17088/chili-cheese-dip-iii/</a></div></div><div class='judg'><b>Grade 0 — four soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: eggs is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: beans is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tortilla chips is neither a query ingredient nor a pantry staple</li>
+</ul>
+<ul class='ings'>
+<li class='extra'>cream cheese</li>
+<li class='extra'>beans</li>
+<li class='query'>cheddar cheese<span class='tag'>cheddar cheese</span></li>
+<li class='extra'>tortilla chips</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 2 (8 ounce) packages cream cheese, softened · 1 (15 ounce) can chili without beans · 16 ounces shredded Cheddar cheese · 1 (13.5 ounce) package nacho-flavor tortilla chips</div>
+<ol>
+<li>Spread cream cheese on the bottom of a microwave-safe dish. Spread a layer of chili over the cream cheese. Finish with a layer of shredded cheddar cheese. Microwave for 5 minutes or until the cheese melts. Serve with spicy nacho tortilla chips.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>5 min</mark> <span class='meta'>“5 minutes”</span></div>
+<div class='eq'><b>Equipment:</b> <mark>microwave</mark> <span class='meta'>“spread cream cheese on the bottom of a microwave-safe dish”</span>, baking dish</div></div>
+<h2 id='q134'>Q134 · Ingredients, time and equipment</h2><div class='qhead'><div><b>Query:</b> chicken breast, broccoli, rice, 30 minutes, no oven</div><div><b>Narrative:</b> The user wants a stir-fry or skillet dinner from chicken breast, broccoli and uncooked rice, ready within 30 minutes including cooking the rice, without the oven.</div><div><b>Ingredients:</b> chicken breast, broccoli, rice</div><div><b>Time:</b> within 30 min; over 37.5 min is too long</div><div><b>Equipment:</b> must not use oven</div></div>
+<div class='card' id='q134-2017467'><div class='head'><span class='badge g0'>0</span><span class='title'>Broccoli Chicken</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2017467</div><div><b>Ranking used:</b> run planner_eval #5</div><div><b>Recipe source link:</b> <a href='http://online-cookbook.com/goto/cook/rpage/000D96' target='_blank' rel='noopener'>http://online-cookbook.com/goto/cook/rpage/000D96</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: basil is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: tomato is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: mozarella cheese is neither a query ingredient nor a pantry staple</li>
+</ul>
+<div class='notes'><b>Notes:</b> Check chicken breast: chicken (cut unspecified)</div>
+<ul class='ings'>
+<li class='query'>rice<span class='tag'>rice</span></li>
+<li class='staple'>margarine</li>
+<li class='extra'>basil</li>
+<li class='query'>chicken<span class='tag'>chicken breast</span></li>
+<li class='query'>broccoli florets<span class='tag'>broccoli</span></li>
+<li class='extra'>tomato</li>
+<li class='extra'>mozarella cheese</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 6.9 oz (193.2 grm). pkg. RICE-A-RONI Chicken flavor · 2 tbsp (30 ml) margarine or butter · 1 tsp (5 ml) dried basil · 4 boneless, skinless chicken breast halves · 2 cups (475 ml) broccoli florets · 1 tomato, chopped · 1 cup (225 ml) shredded mozarella cheese</div>
+<ol>
+<li>Saute rice-vermicelli mix with margarine in large skillet on medium heat until vermicelli is golden brown.</li>
+<li>Add 2 cups (475 ml) water, special seasonings packet and basil.</li>
+<li>Bring to a boil on high heat.</li>
+<li>Place chicken on rice.</li>
+<li>Cover; reduce heat to low.</li>
+<li>Simmer 10 minutes.</li>
+<li>Stir in broccoli and tomato.</li>
+<li>Cover; simmer 10 minutes or until rice is tender and chicken is no longer pink inside.</li>
+<li>Sprinkle with cheese.</li>
+<li>Cover; let stand 3 minutes.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>10 min</mark> <span class='meta'>“10 minutes”</span>, <mark>10 min</mark> <span class='meta'>“10 minutes”</span>, <mark>3 min</mark> <span class='meta'>“3 minutes”</span></div>
+<div class='eq'><b>Equipment:</b> stovetop, skillet</div></div>
+<div class='card' id='q134-1660846'><div class='head'><span class='badge g0'>0</span><span class='title'>Easy Chicken and Broccoli</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1660846</div><div><b>Ranking used:</b> run planner_eval #6</div><div><b>Recipe source link:</b> <a href='http://www.delish.com/recipefinder/easy-chicken-broccoli-recipe-kft0411' target='_blank' rel='noopener'>http://www.delish.com/recipefinder/easy-chicken-broccoli-recipe-kft0411</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: condensed cream is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: three cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “bring to boil.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='query'>frozen broccoli florets<span class='tag'>broccoli</span></li>
+<li class='extra'>condensed cream</li>
+<li class='staple'>water</li>
+<li class='query'>instant white rice<span class='tag'>rice</span></li>
+<li class='extra'>three cheese</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 lb. boneless, skinless chicken breasts · 3 c. frozen broccoli florets · 1 can condensed cream of mushroom soup · 1 Soup Can Water · 1 1/2 c. instant white rice · 1 c. KRAFT Shredded Three Cheese with a TOUCH OF PHILADELPHIA</div>
+<ol>
+<li>Spray large skillet with cooking spray.</li>
+<li>Add chicken; cook and stir on medium-high heat 2 to 3 minutes or until browned.</li>
+<li>Add broccoli, soup, and water; stir.</li>
+<li>Bring to boil.</li>
+<li>Stir in rice.</li>
+<li>Top with cheese; cover.</li>
+<li>Cook on low heat 5 minutes.Each serving provides 30%DV vitamin A, 110%DV vitamin C, 30%DV calcium, 20%DV iron.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>2-3 min</mark> <span class='meta'>“2 to 3 minutes”</span>, <mark>5 min</mark> <span class='meta'>“5 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> boil — “bring to boil.”</div>
+<div class='eq'><b>Equipment:</b> stovetop, skillet</div></div>
+<div class='card' id='q134-725439'><div class='head'><span class='badge g0'>0</span><span class='title'>Chicken And Broccoli With Rice</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 725439</div><div><b>Ranking used:</b> run planner_eval #8</div><div><b>Recipe source link:</b> <a href='http://www.cookbooks.com/Recipe-Details.aspx?id=37481' target='_blank' rel='noopener'>http://www.cookbooks.com/Recipe-Details.aspx?id=37481</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream of chicken soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cheddar cheese is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: these steps give no duration: “cook rice in water.”; “fry chicken breast in oil until lightly browned.”; “bring soup and milk to boil.”</li>
+</ul>
+<ul class='ings'>
+<li class='staple'>water</li>
+<li class='query'>rice<span class='tag'>rice</span></li>
+<li class='query'>chicken breast<span class='tag'>chicken breast</span></li>
+<li class='staple'>oil</li>
+<li class='extra'>cream of chicken soup</li>
+<li class='staple'>milk</li>
+<li class='staple'>mustard</li>
+<li class='extra'>cheddar cheese</li>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 1 1/2 c. water · 1 1/2 c. Minute rice · 1 lb. chicken breast, cut into strips · 2 Tbsp. oil · 1 can cream of chicken soup · 1 can milk · 2 Tbsp. mustard · 1/2 c. Cheddar cheese · broccoli, steamed</div>
+<ol>
+<li>Cook rice in water. Fry chicken breast in oil until lightly browned.</li>
+<li>Bring soup and milk to boil. Add broccoli and chicken to soup mixture. Spoon over rice.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> none</div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “cook rice in water.”; fry — “fry chicken breast in oil until lightly browned.”; boil — “bring soup and milk to boil.”</div>
+<div class='eq'><b>Equipment:</b> stovetop, skillet, spoon</div></div>
+<div class='card' id='q134-1062859'><div class='head'><span class='badge g0'>0</span><span class='title'>Easiest Stir Fry Ever</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 1062859</div><div><b>Ranking used:</b> run planner_eval #9</div><div><b>Recipe source link:</b> <a href='http://www.food.com/recipe/easiest-stir-fry-ever-410854' target='_blank' rel='noopener'>http://www.food.com/recipe/easiest-stir-fry-ever-410854</a></div></div><div class='judg'><b>Grade 0 — five soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Missing query ingredient</b> <span class='sev'>(soft)</span>: rice is not in the ingredient list</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: sesame oil is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: black bean paste is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: red pepper is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “cook a little longer if your chicken or broccoli isn&#x27;t quite cooked through.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>broccoli florets<span class='tag'>broccoli</span></li>
+<li class='staple'>garlic</li>
+<li class='query'>chicken breasts<span class='tag'>chicken breast</span></li>
+<li class='staple'>olive oil</li>
+<li class='extra'>sesame oil</li>
+<li class='staple'>soy sauce</li>
+<li class='extra'>black bean paste</li>
+<li class='extra'>red pepper</li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 4 cups broccoli florets · 2 garlic cloves, minced · 2 boneless skinless chicken breasts · 1 teaspoon olive oil · 1/2 teaspoon sesame oil · 1 teaspoon soy sauce · 1 teaspoon black bean paste · 1/4 crushed red pepper flakes</div>
+<ol>
+<li>Cube the chicken breasts, or peel and devein shrimp if substituting.</li>
+<li>Heat the olive oil and sesame oil in a skillet. Add the garlic and cook until fragrant (30 seconds-1 minute) at medium heat.</li>
+<li>Add the soy sauce, black bean paste and chile flake and stir till combined.</li>
+<li>Add the chicken and cook stirring occasionally for 4 minutes.</li>
+<li>Add the broccoli, stir and cover for 5 minutes.</li>
+<li>Stir one more time. Cook a little longer if your chicken or broccoli isn&#x27;t quite cooked through.</li>
+<li>Serve with brown rice.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>0.5 min</mark> <span class='meta'>“30 seconds”</span>, <mark>1 min</mark> <span class='meta'>“1 minute”</span>, <mark>4 min</mark> <span class='meta'>“4 minutes”</span>, <mark>5 min</mark> <span class='meta'>“5 minutes”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> cook — “cook a little longer if your chicken or broccoli isn&#x27;t quite cooked through.”</div>
+<div class='eq'><b>Equipment:</b> stovetop, cutting board, knife, mixing bowl, skillet</div></div>
+<div class='card' id='q134-2199679'><div class='head'><span class='badge g0'>0</span><span class='title'>Broccoli Cheese Rice With Chicken Recipe</span></div><div class='meta cardmeta'><div><b>Recipe Row ID:</b> 2199679</div><div><b>Ranking used:</b> run planner_eval #10</div><div><b>Recipe source link:</b> <a href='http://cookeatshare.com/recipes/broccoli-cheese-rice-with-chicken-92699' target='_blank' rel='noopener'>http://cookeatshare.com/recipes/broccoli-cheese-rice-with-chicken-92699</a></div></div><div class='judg'><b>Grade 0 — three soft violations</b></div>
+<div><b>Violations</b></div><ul class='viol'>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: broccoli cheese soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Extra ingredient</b> <span class='sev'>(soft)</span>: cream of chicken soup is neither a query ingredient nor a pantry staple</li>
+<li class='soft'><b>Total time can&#x27;t be verified</b> <span class='sev'>(soft)</span>: this step gives no duration: “in frying pan, brown chicken in warm oil.”</li>
+</ul>
+<ul class='ings'>
+<li class='query'>chicken breast<span class='tag'>chicken breast</span></li>
+<li class='staple'>oil</li>
+<li class='extra'>broccoli cheese soup</li>
+<li class='extra'>cream of chicken soup</li>
+<li class='staple'>water</li>
+<li class='query'>rice<span class='tag'>rice</span></li>
+<li class='query'>broccoli<span class='tag'>broccoli</span></li>
+</ul>
+<div class='meta'><b>Full ingredient lines (for reading only, not graded):</b> 3/4 lb Bone/skinless chicken breast · 2 tsp Oil · 1 can Broccoli cheese soup · 1 can Cream of chicken soup · 3/4 c. Water · 1 1/2 c. Minute rice · 2 c. Broccoli, florets · 1 x Red &amp; yellow peppers,thin</div>
+<ol>
+<li>Cube chicken breasts.</li>
+<li>In frying pan, brown chicken in warm oil.</li>
+<li>In large bowl combine soups and water.</li>
+<li>Add in to chicken, bring to a boil.</li>
+<li>Add in rice.</li>
+<li>Cover, simmer 5 min.</li>
+<li>Add in broccoli and peppers, simmer, uncovered 5 min till vegetables are tender crisp.</li>
+</ol>
+<div class='time'><b>Stated durations:</b> <mark>5 min</mark> <span class='meta'>“5 min”</span>, <mark>5 min</mark> <span class='meta'>“5 min”</span></div>
+<div class='time'><b>Steps with no stated duration:</b> brown — “in frying pan, brown chicken in warm oil.”</div>
+<div class='eq'><b>Equipment:</b> stovetop, cutting board, knife, mixing bowl, skillet</div></div>
+</main></body></html>

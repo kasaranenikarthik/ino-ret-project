@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-build_index.py - BM25 full-text index over all recipes (contract item B5), in DuckDB.
+build_index.py - BM25 full-text index over all recipes, in DuckDB.
 
 Creates one DuckDB database file holding:
   recipes            id, title, text  (text = title + full ingredient lines + directions,
                      the same text the pilot's BM25 baseline scored)
-  fields             the offline fields from build_fields.py, for filtering (B+), if present
+  fields             the offline fields from build_fields.py, for filtering, if present
   fts_main_recipes   DuckDB's full-text index over `text`
   index_info         how and when the index was built
 

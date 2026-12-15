@@ -1,0 +1,29 @@
+qid,query,strategy,est_pass_rate,candidates_examined,results,removed_time,removed_missing_appliance,removed_excluded_appliance,removed_no_fields,latency_ms
+101,"mushrooms, spinach, eggs",ranked: bm25,,100,100,0,0,0,0,623
+103,"chicken thighs, potatoes, carrots",ranked: bm25,,100,100,0,0,0,0,310
+104,"sausage, potatoes, green beans",ranked: bm25,,100,100,0,0,0,0,271
+106,"bacon, potatoes, eggs, cheddar cheese",ranked: bm25,,100,100,0,0,0,0,346
+107,"sweet potato, black beans",ranked: bm25,,100,100,0,0,0,0,255
+108,"pork chops, apples",ranked: bm25,,100,100,0,0,0,0,282
+110,"zucchini, carrots, eggs",ranked: bm25,,100,100,0,0,0,0,255
+111,"eggs, bacon, cheddar cheese, 15 minutes",ranked: rank-first,0.4305,500,100,383,0,0,0,546
+112,"shrimp, garlic, 15 minutes",ranked: rank-first,0.4305,400,100,299,0,0,0,459
+114,"chicken breast, rice, 30 minutes",ranked: rank-first,0.6053,400,100,266,0,0,0,448
+115,"mushrooms, green onions, eggs, 10 minutes",ranked: rank-first,0.3744,800,100,686,0,0,0,693
+116,"sausage, potatoes, 30 minutes",ranked: rank-first,0.6053,300,100,200,0,0,0,392
+117,"yogurt, bananas, 10 minutes",ranked: rank-first,0.3744,300,100,192,0,0,0,411
+120,"chicken thighs, potatoes, carrots, 60 minutes",ranked: rank-first,0.7955,200,100,83,0,0,0,394
+121,"chicken thighs, potatoes, carrots, slow cooker",ranked: filter-first,0.0182,40694,100,0,0,0,0,228
+123,"pork chops, apples, slow cooker",ranked: filter-first,0.0182,40694,100,0,0,0,0,258
+124,"salmon, lemon, grill",ranked: filter-first,0.0396,88431,100,0,0,0,0,207
+126,"eggs, cheddar cheese, microwave",ranked: filter-first,0.0337,75087,100,0,0,0,0,287
+128,"chickpeas, garlic, lemon, food processor",ranked: rank-first,0.0504,100,100,0,0,0,0,283
+129,"chicken breast, broccoli, no oven",ranked: rank-first,0.5342,900,100,0,0,793,0,467
+130,"potatoes, bacon, cheddar cheese, no stovetop",ranked: rank-first,0.5325,400,100,0,0,286,0,395
+131,"eggs, cheddar cheese, 5 minutes, microwave",ranked: filter-first,0.0102,22685,100,0,0,0,0,438
+132,"salmon, lemon, 30 minutes, grill",ranked: filter-first,0.0240,47306,100,0,0,0,0,318
+133,"potatoes, bacon, cheddar cheese, 60 minutes, no stovetop",ranked: rank-first,0.4236,500,100,121,0,336,0,524
+134,"chicken breast, broccoli, rice, 30 minutes, no oven",ranked: rank-first,0.3234,700,100,315,0,542,0,565
+135,"apples, oats, 10 minutes, microwave",ranked: filter-first,0.0126,30926,100,0,0,0,0,317
+139,"sausage, potatoes, 45 minutes, oven",ranked: rank-first,0.3302,300,100,143,50,0,0,432
+140,"bananas, yogurt, 5 minutes, blender",ranked: filter-first,0.0157,43505,100,0,0,0,0,321

@@ -54,7 +54,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -66,7 +66,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -78,7 +78,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -90,7 +90,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -102,7 +102,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -114,7 +114,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -126,7 +126,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -140,7 +140,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -154,7 +154,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -168,7 +168,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -182,7 +182,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -196,7 +196,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -210,7 +210,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -224,7 +224,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -238,7 +238,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -252,7 +252,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -266,7 +266,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -280,7 +280,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -294,7 +294,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -308,7 +308,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -322,7 +322,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -336,7 +336,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -350,7 +350,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -364,7 +364,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -378,7 +378,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -392,7 +392,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -406,7 +406,7 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |
 
@@ -420,6 +420,6 @@ Everything else is an extra, including fresh herbs, other fresh produce, meat an
 
 | Recipe | Judgment | Grade |
 | --- | --- | --- |
-| [ID] (add after judging) | | 2 |
+| [ID] | | 2 |
 | [ID] | | 1 |
 | [ID] | | 0 |

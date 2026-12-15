@@ -1,0 +1,5 @@
+run,ndcg_all,ndcg_own,ndcg_own_rubric,p10_all,p10_own,p10_own_rubric,rank_all,rank_own,rank_own_rubric,removed_own,removed_relevant_own,removed_own_rubric,removed_relevant_own_rubric
+bm25_eval,0.0965,0.0965,0.1153,0.1429,0.1429,0.1429,4,4,4,156,1,324,169
+bm25_filter_eval,0.1473,0.1473,0.1866,0.1964,0.1964,0.1964,3,3,2,0,0,168,168
+planner_eval,0.1573,0.1573,0.1995,0.2143,0.2143,0.2143,2,2,2,13,0,181,168
+ranked_eval,0.6862,0.5562,0.6485,0.7536,0.4714,0.1714,1,1,1,126,79,378,331

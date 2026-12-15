@@ -10,3 +10,4 @@ __pycache__/
 *.egg-info/
 rawdata/*.csv
 .DS_Store
+progress_log.md

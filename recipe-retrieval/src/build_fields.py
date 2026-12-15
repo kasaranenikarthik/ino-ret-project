@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_fields.py - offline fields for every recipe (contract items B3 and B4).
+build_fields.py - offline fields for every recipe.
 
 For each recipe in the Parquet chunks, writes one row with:
   id                      Recipe Row ID

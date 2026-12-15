@@ -140,9 +140,15 @@ class Report:
         if os.path.exists(eval_csv):                       # headline scores from the latest evaluate.py run
             with open(eval_csv, newline="", encoding="utf-8") as f:
                 for r in csv.DictReader(f):
+                    extra = ""
+                    if (r.get("violations@10 (constrained queries)") or "").strip():
+                        extra += f", {float(r['violations@10 (constrained queries)']):.0%} of constrained top 10s break a constraint"
+                    if (r.get("queries with < 10 results") or "").strip():
+                        extra += f", {r['queries with < 10 results']} queries with fewer than 10 results"
                     keys[f"Evaluation, {r['run']}"] = (
                         f"nDCG@10 {float(r['nDCG@10']):.3f}, P@10 {float(r['P@10 (grade 1+)']):.2f} (grade 1+) / "
-                        f"{float(r['P@10 (grade 2)']):.2f} (grade 2), {float(r['judged@10']):.0%} judged, {r['queries']} queries")
+                        f"{float(r['P@10 (grade 2)']):.2f} (grade 2), {float(r['judged@10']):.0%} judged, {r['queries']} queries"
+                        + extra)
         lines = ["# Statistics for the final report", "",
                  "Rebuilt by `src/report_stats.py` from the sections saved in `stats/sections/` "
                  "(and `stats/eval_summary.md` from `evaluate.py`).", ""]

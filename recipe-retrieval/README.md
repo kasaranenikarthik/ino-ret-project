@@ -17,7 +17,16 @@ src/
   report_stats.py        statistics for the final report -> stats/
   build_index.py         BM25 full-text index over all recipes (DuckDB), plus the fields table
   run_bm25.py            BM25 run: top 100 recipes per query as a TREC run file
-  evaluate.py            nDCG@10 and P@10 (grade 1+ and grade 2) per query, per type and averaged
+  evaluate.py            nDCG@10 and P@10 (grade 1+ and grade 2) per query, per type and averaged;
+                         queries with fewer than 10 results; constraint violations in the top 10
+  query_parser.py        rule-based query parser: ingredients, time limit, required/excluded appliances
+  constraints.py         hard time and equipment rules on the stored fields (shared with the grader)
+  planner.py             filter-aware planner: filter first for rare constraints, rank first otherwise
+  ranking.py             constraint-aware ranking: reorder recipes that meet the constraints by fit
+  scaling.py             scaling check: build time, index size and latency at 10%, 50%, 100% of the corpus
+  pool_depth_check.py    compares two ranked runs with different pool sizes, using existing judgments
+  significance.py        paired randomization tests and bootstrap intervals between every pair of systems
+  reusability.py         leave-one-system-out test: can the judgments fairly score a new system?
   audit_ingredients.py   data-quality audit of the ingredient lists
   pool_annote.py         queries, grading rubric, staples, pooling, judging page, qrels
 queries/                 query files as JSON, and pilot_revisions.md / eval_revisions.md (how each set was chosen)
@@ -27,7 +36,7 @@ qrels/                   relevance judgments in TREC format
 runs/                    TREC run files, one per system
 results/                 intermediate outputs (ingredient frequency, audit flags, evaluation)
 stats/                   tables, summary and charts for the final report (from report_stats.py)
-reports/                 proposal, submitted progress report and planning notes
+reports/                 reports
 data/                    RecipeNLG CSV and Parquet chunks - not committed (see below)
 ```
 
@@ -38,92 +47,198 @@ data/                    RecipeNLG CSV and Parquet chunks - not committed (see b
 | 1 | Guidelines finalized after judging the ten pilot queries | Done: rubric, closed staples list, equipment vocabulary and time rules in `pool_annote.py`; guidelines in `guidelines/pilot_guidelines.md`; 205 pilot recipes judged: 184 in the pool (`pools/annote.csv`, `qrels/pilot_qrels.txt`) plus 21 from the indexed BM25's top 10 (`pools/pilot_topup.csv`, `qrels/pilot_topup_qrels.txt`) |
 | 2 | 24 to 32 evaluation queries with narratives | Done: 28 queries (7 per type), recorded in `queries/eval_revisions.md`; 533 pooled recipes judged (`pools/eval_pool.csv`, `qrels/eval_qrels.txt`): 187 grade 2, 106 grade 1, 240 grade 0 |
 | 3–4 | Offline processing: canonical ingredient sets, stated time and equipment fields for all recipes, in Parquet | Done: `build_fields.py` (131 s for all recipes) writes `data/fields/` and `results/fields_summary.json` |
-| 5 | BM25 index over all recipes; TREC run file (top 100) per evaluation query | Done: index built (46 s, 1.65 GB, 171,509 terms); runs `runs/bm25_pilot.txt` and `runs/bm25_eval.txt`, both with fully judged top 10s (pilot: nDCG@10 0.138, P@10 0.16 and 0.06) |
-| 6 | Evaluation script: nDCG@10 and P@10 (grade ≥ 1 and grade 2) | Done: `evaluate.py`, reproduces the pilot BM25 result exactly |
+| 5 | BM25 index over all recipes; TREC run file (top 100) per evaluation query | Done: index built (45 s, 1.65 GB, 171,509 terms); runs `runs/bm25_pilot.txt` and `runs/bm25_eval.txt`, both with fully judged top 10s (pilot: nDCG@10 0.138, P@10 0.16 and 0.06) |
+| 6 | Evaluation script: nDCG@10 and P@10 (grade ≥ 1 and grade 2) | Done: `evaluate.py`, reproduces the pilot BM25 result exactly. **BM25 on the 28 evaluation queries: nDCG@10 0.101, P@10 0.14 (grade 1+) and 0.05 (grade 2), 100% judged** |
 | 7 | GitHub repository | This repository, kept up to date |
-| 8 | Final report | Not started; tables and charts collect in `stats/` |
+| 8 | Final report | Done|
 
-**Next:** the first official evaluation (BM25 on the 28 evaluation queries) and the evaluation
-judgment statistics:
+**B is complete.**
+
+## Status of the B+ milestones
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Rule-based query parser | Done: `query_parser.py`; all 38 pilot and evaluation queries and 12 of 12 free-text phrasings parsed correctly |
+| 2 | BM25 with filtering on the parsed time and equipment constraints | Done: `runs/bm25_filter_eval.txt` (median 335 ms per query); 4 queries left with fewer than 10 recipes (Q115, Q129, Q131, Q134) |
+| 3 | Evaluate against BM25 (nDCG@10, P@10, violations in the top 10, queries with fewer than 10 results) | Done: **nDCG@10 0.101 -> 0.152, P@10 0.14 -> 0.20 (grade 1+) and 0.05 -> 0.07 (grade 2), violations@10 60% -> 0%**, 4 queries with fewer than 10 results; 95 top-up recipes judged |
+
+**B+ is complete.** By query type (nDCG@10, BM25 -> BM25 with filtering): ingredients only 0.274 ->
+0.274 (nothing to filter), time 0.028 -> 0.130, equipment 0.071 -> 0.123, time and equipment
+0.029 -> 0.080. Seven queries still score 0: three because too few recipes survive the filter
+(the A- planner's job), the rest because the survivors still miss on ingredients (A's job).
+
+## Status of the A- milestones
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Filter-aware planner: filter first or rank first by estimated pass rate, growing candidates until 10 pass | Done: `planner.py`, `run_bm25.py --planner`; 8 queries filtered first, 13 ranked first, 7 need no plan |
+| 2 | Evaluate against BM25 with filtering, plus queries returning a full top 10 | Done: **nDCG@10 0.162** (filtering 0.152, BM25 0.101), P@10 0.21 and 0.08, **every query fills its top 10** (filtering: 4 short) |
+| 3 | Latency per query and candidates examined for BM25, BM25 with filtering and the planner | Done: median 274 ms (BM25 325 ms, filtering 314 ms) in one pass per system without a warm-up, BM25 first; after a warm-up (`stats/scaling.md`) **308 ms** (BM25 315 ms, filtering 346 ms); candidates examined median 100, up to 88,431 when filtering first (`stats/*_eval*.csv`) |
+
+**A- is complete.** The planner fixed the short lists (Q129 "no oven" rose from 0.122 to 0.319,
+Q134 from 0 to 0.081) and is as fast as BM25 (308 ms against 315 ms after a warm-up): ranking
+only the 22,685-88,431 recipes that pass a rare constraint is cheaper than scoring every recipe
+that matches the query words, which offsets the planning. Its 50 ms lead in the first, unwarmed
+pass (274 ms against 325 ms) did not hold once every system was warmed up, so it is not claimed.
+Queries Q115 and Q131 now fill their top 10 but still score 0: the remaining gap is ingredient fit.
+
+## Status of the A milestones
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Constraint-aware ranking: score valid recipes by ingredient fit and near-limit time, as adjustments rather than filters | Done: `ranking.py`, `run_bm25.py --rank`; **nDCG@10 0.686, P@10 0.75 (grade 1+) and 0.35 (grade 2)**, no violations, every top 10 full |
+| 2 | Compare all four systems overall and per query type on nDCG@10 and P@10 | Done: `stats/eval_summary.md`, `stats/eval_by_type.csv` (table below) |
+| 3 | Scaling check: indexing time and query latency at 10%, 50% and 100% of the corpus | Done: `stats/scaling.md`; builds 8 / 18 / 45 s, indexes 0.10 / 0.59 / 1.65 GB, median BM25 latency 28 / 140 / 315 ms |
+
+**A is complete and every contract item is done. Updated final report.**
+
+**All four systems** (28 evaluation queries, scored together against all 803 judgments):
+
+| System | nDCG@10 | P@10 (grade 1+) | P@10 (grade 2) | Violations@10 | Queries < 10 results | Median latency (100%) |
+|---|---|---|---|---|---|---|
+| BM25 | 0.097 | 0.14 | 0.05 | 60% | 0 | 315 ms |
+| BM25 with filtering | 0.147 | 0.20 | 0.07 | 0% | 4 | 346 ms |
+| Filter-aware planner | 0.157 | 0.21 | 0.08 | 0% | 0 | 308 ms |
+| Constraint-aware ranking | 0.686 | 0.75 | 0.35 | 0% | 0 | 368 ms |
+
+By query type (nDCG@10, BM25 / filtering / planner / ranking): ingredients only 0.260 / 0.260 /
+0.260 / 0.851; time 0.028 / 0.131 / 0.131 / 0.582; equipment 0.071 / 0.122 / 0.150 / 0.677;
+time and equipment 0.028 / 0.077 / 0.088 / 0.634. The first three systems score slightly below
+their first evaluation (0.101, 0.152, 0.162) because the ranking's top-up found 13 new grade-2
+recipes for six queries, raising those queries' ideal rankings; P@10 is unchanged.
+
+**Analysis: does a deeper pool help? Yes, the pool is the main limit.** Of 204 known grade-2
+recipes (near-duplicates counted separately), only 102 lie inside the 100-recipe pools, and 97 of
+those reach the top 10; a 500-recipe pool holds 157, with 140 in the top 10. Scored against the
+current judgments (51 of its 280 top-10 recipes unjudged, counted as 0), the 500-recipe run
+estimates nDCG@10 0.779 and P@10 0.76 / 0.50, against 0.686 and 0.75 / 0.35, at a median 448 ms
+(slowest 1,066 ms) per query. The slow-cooker queries stay weakest: most of their perfect fits
+rank below 500 among 40,694 slow-cooker recipes. The official runs keep the 100-recipe pool;
+`runs/ranked500_eval.txt` and `stats/ranked500_eval.csv` hold the diagnostic run. To repeat it:
 
 ```bash
-python src/evaluate.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt --runs runs/bm25_eval.txt --queries queries/eval_queries.json
-python src/report_stats.py --sections judgments --pool pools/eval_pool.csv pools/eval_topup.csv --pool-label eval --charts
+python src/run_bm25.py --queries queries/eval_queries.json --out runs/ranked500_eval.txt \
+    --rank --pool 500 --depth 500 --tag ranked500 --stats-csv stats/ranked500_eval.csv
+python src/pool_depth_check.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt \
+    qrels/eval_topup_filter_qrels.txt qrels/eval_topup_planner_qrels.txt qrels/eval_topup_ranked_qrels.txt \
+    --small runs/ranked_eval.txt --large runs/ranked500_eval.txt
 ```
 
-## Progress log
+**Judgments:** every evaluation grade was checked by hand before being accepted. Drafts agreed
+with the final grades on 798 of 803 (99%): 528 of 533 in the pool and all 270 top-up recipes.
 
-Most recent first.
+To rerun A:
 
-- **Evaluation top-up judged.** The indexed BM25's top 10 for the 28 evaluation queries added 35
-  recipes not in the pool (20 queries; 8 needed none; Q123 alone added 8), so 88% of its top-10
-  slots were already judged, against 79% on the pilot. Draft grades accepted: 33 grade 0, 2 grade 1.
-  Evaluation judgments now total 582 recipe ids (`qrels/eval_qrels.txt` plus
-  `qrels/eval_topup_qrels.txt`).
-- **Evaluation pool judged.** 533 recipes: 187 grade 2, 106 grade 1, 240 grade 0. Draft grades
-  agreed with the final grades on 528 of 533 (99%); the five changes all came from ingredient
-  names that are not ingredients ("packet", "regular", "skinless" standing for skinless chicken
-  thighs) and "bacon bits" counting as bacon. Annotator notes flagged ten more such names that
-  did not change a grade. Found and fixed: the lemon rule counted lemon thyme and lemon balm as
-  lemons (two judged evaluation recipes affected, both grade 0 either way; no pilot recipe).
-  Sheets exported from Numbers (with a title line above the header) are now read directly by
-  `qrels`, `report_stats.py` and `run_bm25.py`.
-- **Evaluation pool built** (321 s): 533 recipes for 28 queries; every query met its quota in the
-  rubric's top 10. Draft grades: 186 grade 2, 103 grade 1, 244 grade 0, with BM25's picks again
-  mostly grade 0. `report_stats.py` now saves judgments per label, so evaluation judgments no
-  longer replace the pilot's in `stats/summary.md`; charts are named per label too.
-- **Evaluation queries frozen: 28, 7 per type.** Round 2 (524 s): 17 of 23 candidates passed. Chosen
-  for variety and fewer relevant recipes: ingredients only 101, 103, 104, 106, 107, 108, 110; time
-  111, 112, 114, 115, 116, 117, 120; equipment 121, 123, 124, 126, 128, 129 (no oven), 130 (no
-  stovetop); all three 131, 132, 133, 134, 135, 139, 140. Nine passing candidates kept as reserves.
-  Several queries form constraint ladders (same ingredients, added constraints). 20 of 28 have
-  over 200 relevant recipes, so their judgments will be incomplete.
-- **Evaluation round 1 measured** (503 s). 20 of 40 pass: ingredients only 101, 103, 104, 106, 108,
-  110; time 111, 115, 116, 117; equipment 121, 123, 124, 126, 128, 130; all three 134, 135, 138,
-  140. Misses come from tight time limits and combinations that usually need an extra
-  ingredient (salmon with asparagus, avocado). Round 2: 23 candidates for the 18 failing slots
-  (looser limits, fewer ingredients, combinations built on passing ingredients, and more "no
-  oven" / "no stovetop" options). `feasibility` gained `--qids` and `--candidates-only`.
-- **Evaluation candidates written.** 40 queries (ids 101-140), 10 per type, with narratives:
-  2-5 ingredients, time limits of 5-60 minutes, and slow cooker, grill, microwave, blender, food
-  processor, oven and stovetop as required or excluded appliances. New ingredient rule sets for
-  mushrooms, carrots, avocado, sausage, pork chops, apples, tortillas and yogurt (56 test names
-  classified as intended). Tofu, lentils and kale were left out as too rare in RecipeNLG (under
-  3,300 recipes each). Pilot grading verified unchanged.
-- **Statistics complete:** all six parts of `stats/summary.md` (corpus, fields, ingredients, data
-  quality, 205 pilot judgments, evaluation). The audit flags were regenerated for the
-  data-quality section; a quality-only run now takes its percentages from the saved corpus size.
-  `reports/` holds the proposal, the submitted progress report and planning notes.
-- **Statistics keep every section.** A partial `report_stats.py` run (e.g. `--sections judgments`)
-  used to rewrite `summary.md` with only that section. Each section is now saved in
-  `stats/sections/`, and `summary.md` is rebuilt from all of them plus the evaluation results.
-- **Pilot top-up judged.** The 21 recipes the indexed BM25 added to the pilot's top 10 all
-  received grade 0 (draft grades accepted with `topup --final-grades`). The indexed BM25's pilot
-  score is therefore unchanged but now fully judged: nDCG@10 0.138, P@10 0.16 and 0.06, against
-  0.148, 0.19 and 0.07 for the pilot's streaming BM25. Pilot judgments: 205 recipes, 63 grade 2,
-  40 grade 1, 102 grade 0.
-- **Top-ups.** `pool_annote.py topup` judges only what a new run's top 10 adds; each round keeps
-  its own sheet, page and qrels file, and `pool`, `topup` and `qrels` refuse to overwrite files
-  without `--force`. `evaluate.py` and `report_stats.py` accept several qrels files and sheets.
-- **Indexed BM25 on the pilot queries.** DuckDB index built and run. Overlap with the pilot's
-  streaming BM25 top 10: 7.8 of 10 on average; Q1 has 0 because Porter stems "canned" to "can".
-  79% of the top 10 judged, hence the top-up.
-- **Query sets.** The 10 pilot queries are frozen as the default set (no `--alt` needed); an
-  evaluation set (`--set eval`, ids from 101) with a check for common mistakes;
-  `queries/pilot_revisions.md` records how the pilot queries were chosen. Pilot grades,
-  guidelines and query export verified identical before and after.
-- **Fresh pilot feasibility counts** (`stats/feasibility_pilot.csv`): Q2 now 241 relevant (was
-  226) and Q4 117 (was 208), after grader fixes since the queries were chosen.
-- **Evaluation.** `evaluate.py` (trec_eval definitions, per query, per type, mean, judged@10).
-  Pilot BM25 by type: ingredients only 0.31, equipment 0.24, time 0.05, time and equipment 0.00.
-- **Index and run scripts.** `build_index.py`, `run_bm25.py`; queries exported to
-  `queries/pilot_queries.json`.
-- **Statistics for the report.** `report_stats.py` writes 20 tables, `summary.md` and charts
-  to `stats/`; fixed exact time comparisons, chart labels and clearer counts.
-- **Canonical ingredient names.** Accents, plurals, possessives, brand punctuation and
-  qualifier words handled; 169,107 distinct names down to about 160,000. `build_fields.py`
-  rerun with the final rules.
-- **Repository set up** with the data split, extraction, audit and judging tools.
+```bash
+python src/run_bm25.py --queries queries/eval_queries.json --out runs/ranked_eval.txt --rank --tag ranked --stats-csv stats/ranked_eval.csv
+python src/pool_annote.py topup --set eval --data data/chunks/ --runs runs/ranked_eval.txt \
+    --judged qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt qrels/eval_topup_planner_qrels.txt \
+    --out pools/eval_topup_ranked
+# judge pools/eval_topup_ranked.csv, or accept every draft by rerunning the topup with --final-grades --force, then:
+python src/pool_annote.py qrels --sheet pools/eval_topup_ranked.csv --out qrels/eval_topup_ranked_qrels.txt
+python src/evaluate.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt \
+    qrels/eval_topup_planner_qrels.txt qrels/eval_topup_ranked_qrels.txt \
+    --runs runs/bm25_eval.txt runs/bm25_filter_eval.txt runs/planner_eval.txt runs/ranked_eval.txt \
+    --queries queries/eval_queries.json --fields data/index/recipes.duckdb
+python src/report_stats.py --sections judgments --pool pools/eval_pool.csv pools/eval_topup.csv pools/eval_topup_filter.csv \
+    pools/eval_topup_planner.csv pools/eval_topup_ranked.csv --pool-label eval --charts
+python src/scaling.py --queries queries/eval_queries.json        # about 5-10 minutes; about 1 GB of temporary disk
+```
+
+To rerun A- (the three systems back to back so their latencies compare fairly):
+
+```bash
+python src/run_bm25.py --queries queries/eval_queries.json --out runs/bm25_eval.txt --stats-csv stats/bm25_eval_runs.csv
+python src/run_bm25.py --queries queries/eval_queries.json --out runs/bm25_filter_eval.txt --filter --tag bm25_filter --stats-csv stats/filter_eval.csv
+python src/run_bm25.py --queries queries/eval_queries.json --out runs/planner_eval.txt --planner --tag planner --stats-csv stats/planner_eval.csv
+python src/pool_annote.py topup --set eval --data data/chunks/ --runs runs/planner_eval.txt \
+    --judged qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt --out pools/eval_topup_planner
+# judge pools/eval_topup_planner.csv, or accept every draft by rerunning the topup with --final-grades --force, then:
+python src/pool_annote.py qrels --sheet pools/eval_topup_planner.csv --out qrels/eval_topup_planner_qrels.txt
+python src/evaluate.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt \
+    qrels/eval_topup_planner_qrels.txt --runs runs/bm25_eval.txt runs/bm25_filter_eval.txt runs/planner_eval.txt \
+    --queries queries/eval_queries.json --fields data/index/recipes.duckdb
+python src/report_stats.py --sections judgments --pool pools/eval_pool.csv pools/eval_topup.csv pools/eval_topup_filter.csv \
+    pools/eval_topup_planner.csv --pool-label eval --charts
+```
+
+The BM25 and filtered run files come out identical to the ones already judged; rerunning them
+only records their latency. To refresh the B+ numbers and statistics:
+
+```bash
+python src/evaluate.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt \
+    --runs runs/bm25_eval.txt runs/bm25_filter_eval.txt --queries queries/eval_queries.json --fields data/index/recipes.duckdb
+python src/report_stats.py --sections judgments --pool pools/eval_pool.csv pools/eval_topup.csv pools/eval_topup_filter.csv --pool-label eval --charts
+```
+
+**BM25 by query type** (28 evaluation queries): ingredients only 0.274 nDCG@10, equipment 0.071,
+time and equipment 0.029, time 0.028. 13 of 28 queries score 0, all of them with a constraint,
+including every query that excludes an appliance.
+
+## Extra credit: significance and reusability
+
+Beyond the contract, two checks on the evaluation itself. Neither needs new judgments.
+
+| # | Check | Status |
+|---|---|---|
+| 1 | Significance: paired randomization test, Holm-corrected, with bootstrap 95% intervals, for every pair of systems on nDCG@10 and P@10; exact per-type tests for consecutive systems | Done: `significance.py`, `stats/significance.md`; every gain significant except planner over filtering |
+| 2 | Reusability: leave-one-system-out (Zobel, 1998), re-scoring each system without the judged recipes only it found, and again without those only it or the rubric ranking found | Done: `reusability.py`, `stats/reusability.md`; every system keeps its rank; constraint-aware ranking needs its own top-up to score in full |
+
+**Significance** (28 queries, nDCG@10; difference, 95% bootstrap interval, wins / ties / losses,
+Holm-corrected p; 100,000 random sign patterns per test):
+
+| Comparison | Difference | 95% CI | W / T / L | p (Holm) |
+|---|---|---|---|---|
+| BM25 → filtering | +0.051 | [+0.022, +0.084] | 10 / 18 / 0 | 0.004 |
+| BM25 → planner | +0.061 | [+0.028, +0.099] | 11 / 17 / 0 | 0.003 |
+| Filtering → planner | +0.010 | [+0.000, +0.027] | 2 / 26 / 0 | 0.498 (not significant) |
+| Planner → constraint-aware ranking | +0.529 | [+0.472, +0.586] | 28 / 0 / 0 | < 0.001 |
+
+Filtering's gain over BM25 is real, the planner's gain over filtering is not (it changes only 2
+queries; its contribution is filling the 4 short result lists, not nDCG), and constraint-aware
+ranking beats every other system on all 28 queries. On P@10 (grade 2), filtering and the planner
+do not differ significantly from BM25 (p (Holm) 0.25 and 0.19). By query type, constraint-aware
+ranking beats the planner on all 7 queries of every type (exact p = 0.016, the smallest possible
+with 7 queries).
+
+**Reusability.** Every judged recipe was found by the rubric ranking that seeded the pool, by
+BM25 (pool run or evaluated run), or by a system's top 10. Found by one ranking alone: rubric
+157 (53 grade 1, 104 grade 2), BM25 156 (1 grade 1), filtering 0, planner 13 (all grade 0),
+constraint-aware ranking 125 (65 grade 1, 13 grade 2). Each system re-scored without the recipes
+only it found:
+
+| System | nDCG@10: all → without own finds | P@10 (grade 1+): all → without own finds | Rank |
+|---|---|---|---|
+| BM25 | 0.097 → 0.097 | 0.14 → 0.14 | 4 → 4 |
+| BM25 with filtering | 0.147 → 0.147 | 0.20 → 0.20 | 3 → 3 |
+| Filter-aware planner | 0.157 → 0.157 | 0.21 → 0.21 | 2 → 2 |
+| Constraint-aware ranking | 0.686 → 0.556 | 0.75 → 0.47 | 1 → 1 |
+
+The BM25-based systems lose nothing (all their lone finds are grade 0), so a new system of that
+kind is scored fairly. Constraint-aware ranking stays first but needs its own top-up to score in
+full: its top-up found 78 relevant recipes nobody else had. The rubric ranking carries the
+collection: its 157 lone finds are all relevant, 104 of the 200 grade-2 recipes. Removing those too
+cuts the ranking's P@10 (grade 1+) to 0.17 while its nDCG@10 only falls to 0.649, because the ideal
+ranking loses the same grade-2 recipes (the other systems' nDCG@10 even rises, to 0.115-0.199, which
+lifts filtering above the planner). With incomplete judgments, P@10 shows losses nDCG@10 can hide.
+
+To run both checks:
+
+```bash
+python src/significance.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt \
+    qrels/eval_topup_planner_qrels.txt qrels/eval_topup_ranked_qrels.txt \
+    --runs runs/bm25_eval.txt runs/bm25_filter_eval.txt runs/planner_eval.txt runs/ranked_eval.txt \
+    --queries queries/eval_queries.json
+python src/reusability.py --qrels qrels/eval_qrels.txt qrels/eval_topup_qrels.txt qrels/eval_topup_filter_qrels.txt \
+    qrels/eval_topup_planner_qrels.txt qrels/eval_topup_ranked_qrels.txt \
+    --runs runs/bm25_eval.txt runs/bm25_filter_eval.txt runs/planner_eval.txt runs/ranked_eval.txt \
+    --sheets pools/eval_pool.csv pools/eval_topup.csv pools/eval_topup_filter.csv \
+    pools/eval_topup_planner.csv pools/eval_topup_ranked.csv
+```
+
+Outputs: `stats/significance.csv`, `stats/significance.md`, `stats/reusability.csv`,
+`stats/reusability.md`. The significance script takes about 5 seconds (fixed seed, so reruns
+match); the reusability script a second or two. Both results are in Section 7 of the final report.
 
 ## Setup
 
@@ -224,6 +339,9 @@ python src/evaluate.py --qrels qrels/pilot_qrels.txt qrels/pilot_topup_qrels.txt
 
 - A new recipe that is a near-duplicate (same title and ingredient names) of a judged one comes
   with that grade filled in and a note, for you to confirm.
+- To accept every draft grade, rerun the same `topup` command with `--final-grades --force`: it
+  fills `final_grade` in the sheet, so `qrels` and `report_stats.py` both count the recipes.
+  (`qrels --accept-pregrades` also works, but leaves the sheet's `final_grade` blank.)
 - Each round keeps its own sheet, page and qrels file; earlier files are never rewritten.
   `pool`, `topup` and `qrels` refuse to overwrite an existing file unless you add `--force`.
 - Pass every earlier qrels file of the set to `--judged`, and all of them to `evaluate.py --qrels`.
@@ -271,6 +389,33 @@ every judging sheet with `--pool`, e.g. `--pool pools/annote.csv pools/pilot_top
 - **Run** (`run_bm25.py`): BM25 with k1 = 0.9 and b = 0.4 over each query's text, top 100, in
   TREC format (`qid Q0 recipe_id rank score tag`). It prints latency per query and, with
   `--compare-sheet`, how many of its top 10 the pilot's streaming BM25 also found.
+- **Query parsing** (`query_parser.py`): splits the query at commas, "and", "&" and "plus"; reads
+  time limits ("30 minutes", "1 hour", "half an hour", "under 25 mins"), exclusions ("no oven",
+  "without a stove") and required appliances ("slow cooker", "on the grill") with the equipment
+  extractor's appliance names (nouns only); everything else becomes canonical ingredients.
+  `--check` compares the parse with the structured query files.
+- **BM25 with filtering** (`run_bm25.py --filter`): BM25's top 100, keeping only recipes with no
+  hard violation of the **parsed** constraints on their stored fields (`constraints.py`: the
+  grader's rules; an unverifiable time is soft, so it is not filtered). Order is BM25's; fewer
+  than 10 survivors are reported, not padded. `--stats-csv` records what each query removed.
+- **Filter-aware planner** (`run_bm25.py --planner`, `planner.py`): estimates the share of recipes
+  meeting the parsed constraints from corpus statistics (appliance use, stated-minute distribution;
+  computed once and cached as `data/index/recipes.duckdb.planner_stats.json`). Below 5% it filters
+  first: selects the passing recipes from the fields table and ranks only those with BM25.
+  Otherwise it ranks first, checking BM25's ranking in batches of 100 until 10 pass, up to 2,000
+  candidates, then falls back to filtering first. `--stats-csv` records each query's strategy,
+  estimated pass rate, candidates examined and latency, for all three systems.
+- **Constraint-aware ranking** (`run_bm25.py --rank`, `ranking.py`): the planner gathers up to 100
+  recipes that meet the hard constraints; each is scored by its soft problems from the stored
+  fields (query ingredients it misses, non-staple ingredients it adds, time over the limit by up to
+  25% or unverifiable) and the pool is reordered fewest problems first, BM25 breaking ties.
+  Ingredient matching is general, on canonical names: a more specific name counts ("creamy peanut
+  butter" for "peanut butter") unless the added word makes another product ("sweet potato",
+  "egg noodle"); citrus juice and zest count as the fruit; a less specific name counts unless it
+  is a staple ("cheese" for "cheddar cheese", but not "onion" for "green onion").
+- **Scaling check** (`scaling.py`): builds indexes over the first 10% and 50% of recipes (id
+  order), reuses the full index for 100% (its recorded build time; `--rebuild-full` to rebuild),
+  times every system after a warm-up, and writes `stats/scaling.csv` and `stats/scaling.md`.
 - **Evaluation** (`evaluate.py`): trec_eval definitions (linear gains, log2 discount, ideal
   ranking from all judged recipes; unjudged = grade 0; missing queries score 0). It writes
   per-query, per-type and mean scores to `stats/` (CSV plus `eval_summary.md`). `--check`
