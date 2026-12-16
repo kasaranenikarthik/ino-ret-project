@@ -1,0 +1,31 @@
+scope,metric,first,second,queries,mean_first,mean_second,difference,ci_low,ci_high,wins,ties,losses,p,p_holm,test
+all queries,nDCG@10,bm25_eval,bm25_filter_eval,28,0.0965,0.1473,0.0508,0.0221,0.0837,10,18,0,0.0018,0.0037,"100,000 random sign patterns"
+all queries,nDCG@10,bm25_eval,planner_eval,28,0.0965,0.1573,0.0607,0.0279,0.0989,11,17,0,0.0010,0.0029,"100,000 random sign patterns"
+all queries,nDCG@10,bm25_eval,ranked_eval,28,0.0965,0.6862,0.5897,0.5277,0.6520,28,0,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,nDCG@10,bm25_filter_eval,planner_eval,28,0.1473,0.1573,0.0099,0.0000,0.0269,2,26,0,0.4976,0.4976,"100,000 random sign patterns"
+all queries,nDCG@10,bm25_filter_eval,ranked_eval,28,0.1473,0.6862,0.5389,0.4798,0.5973,28,0,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,nDCG@10,planner_eval,ranked_eval,28,0.1573,0.6862,0.5289,0.4717,0.5860,28,0,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,P@10 (grade 1+),bm25_eval,bm25_filter_eval,28,0.1429,0.1964,0.0536,0.0250,0.0857,10,18,0,0.0021,0.0041,"100,000 random sign patterns"
+all queries,P@10 (grade 1+),bm25_eval,planner_eval,28,0.1429,0.2143,0.0714,0.0321,0.1179,11,17,0,0.0012,0.0036,"100,000 random sign patterns"
+all queries,P@10 (grade 1+),bm25_eval,ranked_eval,28,0.1429,0.7536,0.6107,0.5214,0.6964,28,0,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,P@10 (grade 1+),bm25_filter_eval,planner_eval,28,0.1964,0.2143,0.0179,0.0000,0.0500,2,26,0,0.5000,0.5000,"100,000 random sign patterns"
+all queries,P@10 (grade 1+),bm25_filter_eval,ranked_eval,28,0.1964,0.7536,0.5571,0.4714,0.6429,28,0,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,P@10 (grade 1+),planner_eval,ranked_eval,28,0.2143,0.7536,0.5393,0.4607,0.6214,28,0,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,P@10 (grade 2),bm25_eval,bm25_filter_eval,28,0.0536,0.0750,0.0214,0.0036,0.0429,4,24,0,0.1253,0.2507,"100,000 random sign patterns"
+all queries,P@10 (grade 2),bm25_eval,planner_eval,28,0.0536,0.0786,0.0250,0.0071,0.0464,5,23,0,0.0624,0.1873,"100,000 random sign patterns"
+all queries,P@10 (grade 2),bm25_eval,ranked_eval,28,0.0536,0.3464,0.2929,0.2036,0.3893,25,3,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,P@10 (grade 2),bm25_filter_eval,planner_eval,28,0.0750,0.0786,0.0036,0.0000,0.0107,1,27,0,1.0000,1.0000,"100,000 random sign patterns"
+all queries,P@10 (grade 2),bm25_filter_eval,ranked_eval,28,0.0750,0.3464,0.2714,0.1893,0.3643,25,3,0,0.0000,0.0001,"100,000 random sign patterns"
+all queries,P@10 (grade 2),planner_eval,ranked_eval,28,0.0786,0.3464,0.2679,0.1857,0.3571,24,4,0,0.0000,0.0001,"100,000 random sign patterns"
+Ingredients only,nDCG@10,bm25_eval,bm25_filter_eval,7,0.2602,0.2602,0.0000,,,0,7,0,1.0000,,exact
+Ingredients only,nDCG@10,bm25_filter_eval,planner_eval,7,0.2602,0.2602,0.0000,,,0,7,0,1.0000,,exact
+Ingredients only,nDCG@10,planner_eval,ranked_eval,7,0.2602,0.8513,0.5911,,,7,0,0,0.0156,,exact
+Ingredients and time,nDCG@10,bm25_eval,bm25_filter_eval,7,0.0277,0.1305,0.1027,,,5,2,0,0.0625,,exact
+Ingredients and time,nDCG@10,bm25_filter_eval,planner_eval,7,0.1305,0.1305,0.0000,,,0,7,0,1.0000,,exact
+Ingredients and time,nDCG@10,planner_eval,ranked_eval,7,0.1305,0.5818,0.4513,,,7,0,0,0.0156,,exact
+Ingredients and equipment,nDCG@10,bm25_eval,bm25_filter_eval,7,0.0706,0.1219,0.0513,,,2,5,0,0.5000,,exact
+Ingredients and equipment,nDCG@10,bm25_filter_eval,planner_eval,7,0.1219,0.1499,0.0281,,,1,6,0,1.0000,,exact
+Ingredients and equipment,nDCG@10,planner_eval,ranked_eval,7,0.1499,0.6774,0.5275,,,7,0,0,0.0156,,exact
+"Ingredients, time and equipment",nDCG@10,bm25_eval,bm25_filter_eval,7,0.0276,0.0768,0.0493,,,3,4,0,0.2500,,exact
+"Ingredients, time and equipment",nDCG@10,bm25_filter_eval,planner_eval,7,0.0768,0.0885,0.0116,,,1,6,0,1.0000,,exact
+"Ingredients, time and equipment",nDCG@10,planner_eval,ranked_eval,7,0.0885,0.6343,0.5459,,,7,0,0,0.0156,,exact
